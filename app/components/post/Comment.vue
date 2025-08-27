@@ -3,10 +3,15 @@ const appConfig = useAppConfig()
 
 onMounted(() => {
 	// @ts-expect-error windows上有twikoo实例
-	window.twikoo?.init?.({
-		envId: appConfig.twikoo?.envId,
-		// twikoo 会把挂载后的元素变为 #twikoo
-		el: '#twikoo',
+	window.Artalk?.init?.({
+		// envId: appConfig.twikoo?.envId,
+		// // twikoo 会把挂载后的元素变为 #twikoo
+		// el: '#twikoo',
+        el: '#artalk',
+        pageKey: '',
+        pageTitle: '',
+        server: appConfig.artalk?.server,
+        site: appConfig.artalk?.sitename,
 	})
 })
 </script>
@@ -16,7 +21,7 @@ onMounted(() => {
 	<h3 class="text-creative">
 		评论区
 	</h3>
-	<div id="twikoo">
+	<div id="artalk" style="margin: 2em 0;">
 		<p>评论加载中...</p>
 	</div>
 </section>
@@ -113,7 +118,7 @@ onMounted(() => {
 	}
 
 	.tk-replies:not(.tk-replies-expand) {
-		mask-image: linear-gradient(#FFF 50%, transparent);
+		mask: linear-gradient(#FFF 50%, transparent);
 	}
 
 	.tk-expand {
