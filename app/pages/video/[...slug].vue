@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import WikiHeader from '~/components/card/wiki/WikiHeader.vue'
+import type ArticleProps from '~/types/article'
+const props = defineProps<{ useUpdated?: boolean } & ArticleProps>()
 
 const route = useRoute()
 
@@ -38,18 +40,7 @@ else {
 
 <template>
 <template v-if="post">
-	<PostHeader v-bind="post" />
-	<PostExcerpt v-if="excerpt" :excerpt />
-	<!-- 使用 float-in 动画会导致搜索跳转不准确 -->
-	<ContentRenderer
-		class="article"
-		:class="getPostTypeClassName(post?.type, { prefix: 'md' })"
-		:value="post"
-		tag="article"
-	/>
-
-	<PostFooter v-bind="post" />
-	<PostSurround />
+	<VideoEmbed type="raw" id="/video/25894985639-1-192.mp4" />
 	<PostComment />
 </template>
 
