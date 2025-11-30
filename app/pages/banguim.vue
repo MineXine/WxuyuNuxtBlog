@@ -3,6 +3,7 @@ import type { CollectionType, ContentType } from '../composables/useBangumi'
 import Pagination from '~/components/partial/Pagination.vue'
 import bgmCard from '~/components/Bangumi/bgmCard.vue'
 import useBangumi from '../composables/useBangumi'
+import { debounce } from 'radash'
 
 const banguimCard = [{
   name: '克喵Kemeow',
@@ -18,25 +19,39 @@ useSeoMeta({
 	title: '追更历史',
 })
 
-const route = useRoute()
-const contentType = ref<ContentType>('anime')
-
 const layoutStore = useLayoutStore()
 const appConfig = useAppConfig()
 layoutStore.setAside(['blog-stats', 'blog-log'])
 
-const page = ref(1)
+// 状态管理增强
+const route = useRoute()
+const contentType = ref<ContentType>('anime')
 const collectionType = ref<CollectionType>('wish')
+const page = ref(1)
+const { data, error, totalPages, refresh, status } = useBangumi(contentType, collectionType, page)
 
-// 关键修改：移除 isFetching，改用 status 计算 isLoading
-const { data, error, totalPages, refresh, status } = useBangumi(
-  contentType,
-  collectionType,
-  page
-)
-
-// 用 computed 生成加载状态（假设 status 为 'pending' 时表示加载中）
+// 加载状态控制
 const isLoading = computed(() => status.value === 'pending')
+const currentData = ref<any[]>([])
+
+// 数据预加载控制
+const isDataReady = ref(false)
+
+// 监听数据变化
+watch([contentType, collectionType], async () => {
+  page.value = 1
+  isDataReady.value = false
+  await refresh()
+})
+
+// 数据加载完成处理
+watch(data, (newData) => {
+  currentData.value = newData?.data || []
+  isDataReady.value = true
+}, { immediate: true })
+
+// 防抖处理连续点击
+const debouncedRefresh = debounce(refresh, 300)
 
 const games = computed(() => data.value?.data || [])
 
@@ -52,58 +67,53 @@ const orderMap = {
   do: '在看',
   collect: '看过',
 }
-
-// 监听contentType和collectionType的联合变化
-watch(
-  () => [contentType.value, collectionType.value],
-  () => {
-    page.value = 1
-    refresh()
-  },
-  { immediate: true }
-)
-
-// 切换contentType时重置collectionType
-watch(contentType, (newVal) => {
-  collectionType.value = 'wish'
-})
 </script>
 
 <template>
   <div class="banguimContainer">
-    <!-- 分类切换导航 -->
+    <!-- 导航栏保持原有结构 -->
     <div class="banguimNav">
-      <div class="NavItem JiEun" v-for="(label, key) in subjectMap" :class="{active:contentType === key}" @click="contentType = key as ContentType">{{ key }}</div>
-    </div>
-
-    <!-- 状态切换导航 -->
-    <div class="banguimNav">
-      <buttom class="typeItem" v-for="(label, key) in orderMap" :key="key" @click="collectionType = key as CollectionType" :class="{active: collectionType === key}">
-        {{ label }}
-      </buttom>
-    </div>
-
-    <!-- 错误提示 -->
-    <Transition name="fade">
-      <div v-if="error && !isLoading" class="error">
-        {{ error.message }}
+      <div 
+        class="NavItem JiEun" 
+        v-for="(label, key) in subjectMap" 
+        :class="{active: contentType === key}"
+        @click="contentType = key as ContentType"
+      >
+        {{ key }}
       </div>
-    </Transition>
+    </div>
 
-    <!-- <Transition name="fade">
-      <div v-if="isLoading" class="loading">
+    <div class="banguimNav">
+      <button 
+        class="typeItem" 
+        v-for="(label, key) in orderMap" 
+        :key="key" 
+        @click="collectionType = key as CollectionType"
+        :class="{active: collectionType === key}"
+      >
+        {{ label }}
+      </button>
+    </div>
+
+    <!-- 增强版加载状态 -->
+    <Transition name="fade">
+      <div v-if="isLoading && !isDataReady" class="loading">
         <div class="loading-ripple">
           <div></div>
           <div></div>
           <div></div>
         </div>
       </div>
-    </Transition> -->
+    </Transition>
 
-    <!-- 数据列表 - 优化为单个Transition -->
+    <!-- 数据容器优化 -->
     <Transition name="list" tag="div">
-      <div class="banguimCard">
-        <div class="banguimList" :key="contentType">
+      <div 
+        class="banguimCard" 
+        v-show="isDataReady"
+        :key="contentType"
+      >
+        <div class="banguimList">
           <bgmCard
             v-for="game in games"
             :key="`${game.subject_id}-${contentType}`"
@@ -111,19 +121,29 @@ watch(contentType, (newVal) => {
           />
         </div>
       </div>
-      
     </Transition>
 
-    <!-- 分页 -->
+    <!-- 错误提示增强
+    <Transition name="fade">
+      <div v-if="error && isDataReady" class="error-wrapper">
+        <div class="error-icon">⚠️</div>
+        <div class="error-message">{{ error.message }}</div>
+        <button @click="refresh">重试</button>
+      </div>
+    </Transition> -->
+
+    <!-- 分页优化 -->
     <Transition name="fade">
       <Pagination
-        v-if="totalPages > 1 && !isLoading"
+        v-if="totalPages > 1 && isDataReady"
         v-model="page"
         :total-pages="totalPages"
+        @update:model-value="debouncedRefresh"
       />
     </Transition>
 
-    <div name="fade" class="banguimCopyright">
+    <!-- 版权信息保持原有结构 -->
+    <div class="banguimCopyright">
       <div class="card_info" v-for="item in banguimCard" :key="item.link">
         基于
         <a class="copyright" :href="item.link">
@@ -133,7 +153,7 @@ watch(contentType, (newVal) => {
       </div>
     </div>
 
-    <PostComment :key="route.path" />
+    <PostComment herf="/banguim" />
   </div>
 </template>
 
@@ -259,8 +279,6 @@ $animation: opacity .5s var(--animation-in) backwards, transform 1s var(--animat
   .banguimCard {
     .banguimList {
       position: relative;
-      display: grid;
-      grid: auto-flow min(#{$card-normal-size} * 1.6, 70vw) / repeat(auto-fit, minmax(min(#{$card-normal-size} * .9, 50% - 1em), 1fr));
       gap: .5em;
       width: 100%;
       height: 100%;
