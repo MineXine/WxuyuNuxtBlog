@@ -4,7 +4,7 @@ import { equipment } from '~/equipment'
 import { useLayoutStore } from '~/stores/layout'
 
 const layoutStore = useLayoutStore()
-layoutStore.setAside(['blog-stats', 'blog-tech', 'blog-log'])
+layoutStore.setAside(['blog-stats', 'blog-tech'])
 
 useSeoMeta({
   title: '我的装备',

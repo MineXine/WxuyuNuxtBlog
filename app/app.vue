@@ -8,7 +8,7 @@
 		<NuxtPage />
 		<BlogFooter />
 	</main>
-	<BlogAside />
+	<BlogAside/>
 </div>
 <BlogPanel />
 <BlogPopover />
