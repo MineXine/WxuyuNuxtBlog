@@ -4,7 +4,7 @@ description: 本篇文章主要简述了如何给Nuxt框架添加站点详情
 date: 2025-09-02 10:00:00
 updated: 2025-09-01 20:49:00
 image: https://www.yjluo.top/image/PostCover/siteInfo.avif
-categories: [站点魔改]
+categories: [博客魔改]
 tags: [Nuxt, 魔改, 美化]
 recommend: true
 ---

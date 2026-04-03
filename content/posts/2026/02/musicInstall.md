@@ -4,7 +4,8 @@ description: 该文章主要写了对于低价机器的试水，并提醒是超�
 date: 2026-02-04 10:00:00
 updated: 2026-02-06 20:49:00
 image: /image/PostCover/musicInstall.avif
-categories: [站点魔改]
+categories:
+  - 博客魔改
 tags:
   - Nuxt
   - 魔改
