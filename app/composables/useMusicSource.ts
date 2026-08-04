@@ -13,11 +13,16 @@
  *   - local 歌单 id 自动加 'local:' 前缀，api 歌单加 'api:<provider>:' 前缀，避免混合 id 冲突
  *
  * 设计要点：
- *   - fetchPlaylists() 只拉歌单元信息（id/name/cover/desc/歌曲 id+title+artist）；
+ *   - fetchPlaylists() 只拉歌单元信息（id/name/cover/desc/歌曲 mid+title+artist）；
  *     真正的 url/lrc 在用户点播时由 resolveSongUrl/fetchLyric 按需拉取，避免被限流。
  *   - QQ 音乐天然支持 CORS，可直接 $fetch；网易云需用户自部署后端代理。
- *   - 网易云 url：/song/url/v1?level=... ；歌词：/lyric
- *   - QQ url：/api/song/url?quality=... ；歌词：/api/lyric
+ *
+ * QQ provider 实现：仅支持 'jsososo'（https://github.com/jsososo/QQMusicApi，
+ * 本项目部署在 qq.music.api.wxuyu.top）。旧 ygking/sansenjian 实现已于
+ * 2026-08 完全删除。
+ *
+ * 重要：jsososo 后端的 /song/urls 需要 vip cookie 才能拿到播放链接，当前服务器未配置
+ *       可用 cookie，因此本项目走 jsososo 时**无法播放**。等解灰代理部署后即恢复。
  */
 import type {
   ApiSongRef,
@@ -33,6 +38,7 @@ import type {
   Song,
 } from '~/types/music'
 import { localPlaylists } from '~/data/musicPlaylist'
+import { fetchUnblockUrl } from '~/composables/useMusicUnblock'
 
 // ============================================================================
 // 通用工具
@@ -214,292 +220,183 @@ async function fetchNeteaseLyric(baseUrl: string, externalId: string, cookie?: s
 }
 
 // ============================================================================
-// QQ provider — type: 'ygking'（api.ygking.top，向后兼容默认）
+// QQ provider — type: 'jsososo'（默认；QQMusicApi https://github.com/jsososo/QQMusicApi）
 // ============================================================================
-// 实际响应结构（参考 playlist.json）：
-//   顶层：{ code: 0, data: { code, subcode, dirinfo, songlist, songlist_size, ... } }
-//   dirinfo：{ id, title, picurl(/600), desc, songnum, listennum, creator.nick, ... }
-//   songlist[]：{ id, mid, name, interval, time_public,
-//                 singer:[{mid,name,...}],
-//                 album:{id,mid,name,...},
-//                 file:{media_mid, size_new[14]},
-//                 pay:{pay_play,...} }
+// 实际响应结构（基于 https://qq.music.api.wxuyu.top 真实验证 2026-07-31）：
+//   GET /songlist?id=<disstid>
+//     顶层：{ result: 100, data: <歌单元信息> }
+//     data 直接平铺：{ dissname, logo, desc, songnum, singerid, singermid, nick,
+//                      songlist:[{songmid, songname, singer:[{id,mid,name}],
+//                                 albumname, albummid, interval, strMediaMid,
+//                                 size128, size320, sizeape, sizeflac, pay, ...}] }
 //
-// 修复历史（基于 2026-07-22 真实数据样本）：
-//   - 歌单元数据在 `data.dirinfo` 不是 `data.name`
-//   - 歌曲标题是 `s.name` 不是 `s.title`
-//   - 歌曲封面走 `/api/song/cover?mid=...&size=300` 返回 `{data.url}`
-//   - 歌曲 URL 走 `/api/song/url?mid=...&quality=...` 返回 `{data: {mid: url}}` map
-//   - 歌词走 `/api/lyric?mid=...&qrc=1&trans=1&roma=1` 返回 `{data:{lyric, trans, roma}}`
+//   GET /song/urls?id=<songmid1,songmid2,...>      ⚠️ 需要 vip cookie 才能拿到 URL
+//     顶层：{ result: 200, errMsg: '...' } —— 当前后端未配 cookie 时所有 URL 拿不到
+//     有 cookie 时：{ result: 100, data: { '<songmid>': '<url>', ... } }
+//
+//   GET /lyric?songmid=<songmid>
+//     顶层：{ result: 100, data: { retcode, code, subcode, lyric, trans } }
+//     lyric 已是 LRC 文本（README 说 base64 但实际已解码）
+//     trans 是翻译（可选，base64 解码后）
+//
+//   GET /song?songmid=<songmid>
+//     顶层：{ result: 100, data: { info, extras, track_info } }
+//     track_info.album.mid 用于拼封面 URL：
+//       `https://y.gtimg.cn/music/photo_new/T002R300x300M000${albummid}.jpg`
+//
+// 字段映射（jsososo 后端）：
+//   - 歌曲 ID：`songmid`（重要，非 `mid`，部分接口 mid 为空）
+//   - 歌曲标题：`songname`
+//   - 歌单名：`dissname`
+//   - 歌单封面：`logo`（qpic.y.qq.com/.../300 直链）
+//   - 专辑：`albumname` + `albummid`（拼 T002R300x300M000${albummid}.jpg）
 
-const DEFAULT_QQ_BASE_YGKING = 'https://api.ygking.top'
-const DEFAULT_QQ_BASE_SANSENJIAN = 'http://localhost:3200'
+const DEFAULT_QQ_BASE_JSOSOSO = 'https://qq.music.api.wxuyu.top'
 const DEFAULT_QQ_QUALITY: QQQuality = '320'
 
-/** 歌单封面尺寸：dirinfo.picurl 末尾是 /600，替换为 /300 / 800 */
-function resizeQQPlaylistCover(picurl: string, size: 300 | 800 = 300): string {
-  if (!picurl) return ''
-  return picurl.replace(/\/(?:600|300|800)$/, `/${size}`)
+/** 专辑封面 URL 模板（QQ 官方图片服务器） */
+function buildQQAlbumCoverUrl(albumMid: string, size: '300' | '500' = '300'): string {
+  if (!albumMid) return ''
+  return `https://y.gtimg.cn/music/photo_new/T002R${size}x${size}M000${albumMid}.jpg`
 }
 
-/** 拉取单个 QQ 歌单 → 本地 Playlist（ygking 实现） */
-async function fetchQQPlaylistYGKing(
+/** 拉取单个 jsososo QQ 歌单 → 本地 Playlist */
+async function fetchQQPlaylistJsososo(
   baseUrl: string,
-  playlistId: number,
+  playlistId: number | string,
   meta?: PlaylistConfig,
 ): Promise<Playlist | null> {
   try {
-    const url = `${baseUrl.replace(/\/$/, '')}/api/playlist?id=${encodeURIComponent(String(playlistId))}`
+    const url = `${baseUrl.replace(/\/$/, '')}/songlist?id=${encodeURIComponent(String(playlistId))}`
     const resp = await $fetch<any>(url)
-    // 顶层 {code, data:{code, subcode, dirinfo, songlist, ...}}
-    const data = resp?.data
-    if (!data) return null
-    // 业务级 code（0 成功；其他失败）
-    if (data.code !== undefined && data.code !== 0) {
-      console.warn(`[useMusicSource] QQ 歌单 ${playlistId} 业务失败: code=${data.code} subcode=${data.subcode} msg=${data.msg}`)
+    if (resp?.result !== undefined && resp.result !== 100) {
+      console.warn(`[useMusicSource] jsososo 歌单 ${playlistId} 业务失败: result=${resp.result} errMsg=${resp.errMsg}`)
       return null
     }
-    const dirinfo = data.dirinfo ?? {}
+    const data = resp?.data
+    if (!data || typeof data !== 'object') return null
+
+    // 元数据直接平铺在 data 上（不是 data.dirinfo）
+    const dissname: string = data.dissname ?? data.title ?? data.name ?? 'QQ 歌单'
+    const desc: string = data.desc ?? ''
+    const logo: string = data.logo ?? data.headurl ?? ''
     const songlist: any[] = Array.isArray(data.songlist) ? data.songlist : []
 
-    // 歌单封面作为歌曲封面的兑底
-    const playlistCover = resizeQQPlaylistCover(dirinfo.picurl, 300)
-
-    // 歌曲 → 本地 Song
+    // 性能优化：不在此处并发拉 22 首 album 信息，让 _loadSong 阶段按需拉
     const mappedSongs: Song[] = songlist
-      .filter((s: any) => s && s.mid) // 过滤掉没有 mid 的
-      .map((s: any) => mapQQSong(s, baseUrl))
-
-    // 性能优化：不并发拉 22 首 cover（以前要 6.4s）。所有歌曲封面初始为空，
-    // 真实封面在用户进入 songs 视图后由 enrichSongCovers 按需拉取（前12首），
-    // 以及 _loadSong 时懒加载（播放到哪首补哪首）。
-    const songs: Song[] = mappedSongs.map((s) => ({ ...s, cover: '' }))
+      .filter((s: any) => s && (s.songmid || s.mid)) // 必须有 songmid（用于 URL/歌词）
+      .map((s: any) => mapQQSongJsososo(s))
 
     return applyMetaOverrides({
       id: String(playlistId),
-      name: dirinfo.title ?? 'QQ 歌单',
-      cover: playlistCover,
-      desc: dirinfo.desc ?? '',
-      songs,
+      name: dissname,
+      cover: logo,
+      desc,
+      songs: mappedSongs,
     }, meta)
   }
   catch (e) {
-    console.warn(`[useMusicSource] QQ 歌单 ${playlistId} 拉取失败:`, e)
+    console.warn(`[useMusicSource] jsososo 歌单 ${playlistId} 拉取失败:`, e)
     return null
   }
 }
 
-/** QQ songlist[].song → 本地 Song（ygking / sansenjian 共享字段映射） */
-function mapQQSong(s: any, _baseUrl: string): Song {
-  const mid = s.mid ?? s.songmid ?? ''
+/** jsososo songlist[].song → 本地 Song */
+function mapQQSongJsososo(s: any): Song {
+  // 关键：jsososo 用 songmid（不是 mid）；有些接口返回 mid 兼容
+  const songmid = s.songmid ?? s.mid ?? ''
+  const albumMid = s.albummid ?? s.album?.mid ?? ''
   return {
-    id: makeApiSongId('qq', mid),
-    // 关键修复：QQ 用 s.name（不是 s.title，s.title 是另一字段但多数情况相同）
-    title: s.name ?? s.songname ?? s.title ?? '',
-    // sansenjian: singer 为字符串 '歌手1 / 歌手2' 或数组
+    id: makeApiSongId('qq', songmid),
+    title: s.songname ?? s.name ?? s.title ?? '',
     artist: Array.isArray(s.singer)
       ? s.singer.map((x: any) => x.name ?? x).filter(Boolean).join(' / ')
       : (typeof s.singer === 'string' ? s.singer : ''),
-    album: s.album?.name ?? s.albumname ?? '',
-    // 封面：留空，由 fetchQQPlaylist 阶段并发调 resolveQQCover 填充
-    // （之前是拼 /api/song/cover 端点 URL，但那是 JSON 接口不是图片，会破图）
-    cover: '',
+    album: s.albumname ?? s.album?.name ?? '',
+    // 封面：初始用 album.mid 拼模板（无需额外 API 请求即可显示）
+    cover: albumMid ? buildQQAlbumCoverUrl(albumMid, '300') : '',
     duration: s.interval ?? s.duration ?? 0,
     url: '', // 懒加载：_loadSong 时由 resolveSongUrl 填充
     lrc: '', // 懒加载：_loadSong 时由 fetchLyric 填充
   }
 }
 
-/** 实际拿歌曲封面（ygking：/api/song/cover） */
-async function resolveQQCoverYGKing(baseUrl: string, mid: string): Promise<string> {
+/** jsososo /song?songmid=... → 真实封面 URL（拿不到时兑底 album 模板）
+ *  实际响应：{ result: 100, data: { info, extras, track_info: { album: { mid }, ... } } }
+ */
+async function resolveQQCoverJsososo(baseUrl: string, songmid: string, fallbackAlbumMid?: string): Promise<string> {
   try {
-    const url = `${baseUrl.replace(/\/$/, '')}/api/song/cover?mid=${encodeURIComponent(mid)}&size=300`
+    const url = `${baseUrl.replace(/\/$/, '')}/song?songmid=${encodeURIComponent(songmid)}`
     const resp = await $fetch<any>(url)
-    return resp?.data?.url ?? ''
+    if (resp?.result === undefined || resp.result !== 100) {
+      return fallbackAlbumMid ? buildQQAlbumCoverUrl(fallbackAlbumMid, '300') : ''
+    }
+    const albumMid = resp?.data?.track_info?.album?.mid
+    if (albumMid) return buildQQAlbumCoverUrl(albumMid, '300')
+    return fallbackAlbumMid ? buildQQAlbumCoverUrl(fallbackAlbumMid, '300') : ''
   }
   catch {
-    return ''
+    return fallbackAlbumMid ? buildQQAlbumCoverUrl(fallbackAlbumMid, '300') : ''
   }
 }
 
-/** QQ /api/song/url?mid=...&quality=... → 真实 url
- *  实际响应：{ code: 0, data: { "mid_xxxx": "https://..." }, quality: "320" }
+/** jsososo /song/urls?id=...（批量）→ 真实 url
+ *  ⚠️ jsososo 后端 /song/urls 需要 vip cookie 才能拿到 URL。
+ *     本项目当前后端未配可用 cookie，因此**走解灰代理 useMusicUnblock**：
+ *     - 真实代理接入后由 useMusicUnblock.fetchUnblockUrl 返回 { ok:true, url }
+ *     - mock 阶段返回 { ok:false, reason:'mock' }，UI 应拦截播放并显示提示
+ *
+ *  保留 fallback：若解灰代理也失败，仍尝试直调 jsososo（也许部分歌不需要 cookie）。
+ *  最终返回字符串：成功 = url，失败 = ''
  */
-async function resolveQQUrlYGKing(baseUrl: string, mid: string, quality: QQQuality): Promise<string> {
+async function resolveQQUrlJsososo(baseUrl: string, songmid: string, quality: QQQuality): Promise<string> {
+  // 1. 优先走解灰代理
+  const songIdForUnblock = makeApiSongId('qq', songmid)
+  const unblock = await fetchUnblockUrl(songIdForUnblock, quality)
+  if (unblock.ok && unblock.url) {
+    return unblock.url
+  }
+
+  // 2. 兑底：直调 jsososo（可能部分歌能拿到）
   try {
-    const url = `${baseUrl.replace(/\/$/, '')}/api/song/url?mid=${encodeURIComponent(mid)}&quality=${quality}`
+    const url = `${baseUrl.replace(/\/$/, '')}/song/urls?id=${encodeURIComponent(songmid)}`
     const resp = await $fetch<any>(url)
-    // 响应是 { mid: url } map
+    if (resp?.result !== undefined && resp.result !== 100) {
+      console.warn(`[useMusicSource] jsososo 歌曲 ${songmid} URL 业务失败: result=${resp.result} errMsg=${resp.errMsg}`)
+      return ''
+    }
     const map = resp?.data
     if (map && typeof map === 'object' && !Array.isArray(map)) {
-      return map[mid] ?? map[Object.keys(map)[0]] ?? ''
+      return map[songmid] ?? map[Object.keys(map)[0]] ?? ''
     }
-    // 数组形式 []{mid, url} 兑底
     if (Array.isArray(map) && map.length > 0) {
-      const item = map.find((x: any) => x.mid === mid) ?? map[0]
+      const item = map.find((x: any) => x.mid === songmid || x.songmid === songmid) ?? map[0]
       return item?.url ?? ''
     }
     return ''
   }
   catch (e) {
-    console.warn(`[useMusicSource] QQ 歌曲 ${mid} url 获取失败:`, e)
+    console.warn(`[useMusicSource] jsososo 歌曲 ${songmid} url 获取异常:`, e)
     return ''
   }
 }
 
-/** QQ /api/lyric?mid=...&qrc=1&trans=1 → LRC 文本
- *  实际响应：{ code: 0, data: { mid, id, lyric, trans, roma } }
+/** jsososo /lyric?songmid=... → LRC 文本
+ *  实际响应：{ result: 100, data: { lyric, trans, retcode, code, subcode } }
+ *  README 说 lyric/trans 是 base64；实测当前后端已解码，无需 base64 decode。
  */
-async function fetchQQLyricYGKing(
+async function fetchQQLyricJsososo(
   baseUrl: string,
-  mid: string,
-  options: { qrc?: boolean, trans?: boolean, roma?: boolean },
-): Promise<string> {
-  try {
-    const params = new URLSearchParams({ mid })
-    if (options.qrc) params.set('qrc', '1')
-    if (options.trans) params.set('trans', '1')
-    if (options.roma) params.set('roma', '1')
-    const url = `${baseUrl.replace(/\/$/, '')}/api/lyric?${params.toString()}`
-    const resp = await $fetch<any>(url)
-    const data = resp?.data
-    if (!data) return ''
-    // 主歌词：默认 lyric（带时间戳的 LRC）
-    // qrc 优先：如果 qrc=1 且 roma 字段存在，roma 是 QRC XML
-    let result = data.lyric ?? ''
-    if (options.trans && data.trans) result += '\n' + data.trans
-    if (options.roma && data.roma) result += '\n' + data.roma
-    return result
-  }
-  catch (e) {
-    console.warn(`[useMusicSource] QQ 歌曲 ${mid} 歌词获取失败:`, e)
-    return ''
-  }
-}
-
-// ============================================================================
-// QQ provider — type: 'sansenjian'（自部署 @sansenjian/qq-music-api）
-// ============================================================================
-// API 文档来源：https://sansenjian.github.io/qq-music-api/api/playlist.html
-// 默认端口 3200；需本地或服务器自部署（`npm i -g @sansenjian/qq-music-api`
-// 或 `npm i @sansenjian/qq-music-api && node node_modules/@sansenjian/qq-music-api/dist/app.js`）。
-//
-// 关键端点（query string）：
-//   GET /getSongListDetail?disstid=<id>         歌单详情 + 歌曲列表
-//      响应：{ code, data: { dissname, desc, songlist:[{songname, singer, mid?, songmid?, ...}] } }
-//   GET /getMusicPlay?songmid=<mid>             歌曲播放 URL
-//      响应：{ code, data: { url, size, quality } }
-//   GET /getLyric?songmid=<mid>&isFormat=1      歌词（LRC 时间戳格式）
-//      响应：{ code, data: { lyric, trans } }
-//   GET /getImageUrl?id=<songmid|albummid>&size=500x500   封面真实图片 URL
-//      响应：{ code, data: <图片 url 字符串或对象> }
-//
-// 字段映射注意事项：
-//   - songlist[] 文档示例只列了 songname + singer，但实际响应通常含 mid/songmid（用于播放/歌词）
-//     若 mid 缺失则歌曲被过滤（无法解析 URL/歌词）
-//   - 歌单封面由 `/getImageUrl?id=<disstid>&size=500x500` 单独拉取（响应 data 字段为字符串 URL）
-//   - 歌手字段可能是字符串 '歌手1 / 歌手2' 或数组 [{name}]，mapQQSong 已兼容
-
-/**
- * 拉取 sansenjian 歌单封面 → 真实图片 URL
- */
-async function fetchQQPlaylistCoverSansenjian(baseUrl: string, disstid: string): Promise<string> {
-  try {
-    const url = `${baseUrl.replace(/\/$/, '')}/getImageUrl?id=${encodeURIComponent(disstid)}&size=500x500`
-    const resp = await $fetch<any>(url)
-    const data = resp?.data
-    if (typeof data === 'string') return data
-    if (data && typeof data === 'object' && typeof data.url === 'string') return data.url
-    return ''
-  }
-  catch {
-    return ''
-  }
-}
-
-/** 拉取单个 sansenjian QQ 歌单 → 本地 Playlist */
-async function fetchQQPlaylistSansenjian(
-  baseUrl: string,
-  playlistId: number | string,
-  meta?: PlaylistConfig,
-): Promise<Playlist | null> {
-  try {
-    const url = `${baseUrl.replace(/\/$/, '')}/getSongListDetail?disstid=${encodeURIComponent(String(playlistId))}`
-    const resp = await $fetch<any>(url)
-    const data = resp?.data
-    if (!data) return null
-    if (resp?.code !== undefined && resp.code !== 0) {
-      console.warn(`[useMusicSource] sansenjian 歌单 ${playlistId} 业务失败: code=${resp.code} msg=${resp.msg}`)
-      return null
-    }
-
-    const dissname: string = data.dissname ?? data.title ?? 'QQ 歌单'
-    const desc: string = data.desc ?? ''
-    const songlist: any[] = Array.isArray(data.songlist) ? data.songlist : []
-
-    // 拉歌单封面（sansenjian 不在详情里返回 picurl，需额外请求）
-    const playlistCover = await fetchQQPlaylistCoverSansenjian(baseUrl, String(playlistId))
-
-    const mappedSongs: Song[] = songlist
-      .filter((s: any) => s && (s.mid || s.songmid))
-      .map((s: any) => mapQQSong(s, baseUrl))
-
-    const songs: Song[] = mappedSongs.map((s) => ({ ...s, cover: '' }))
-
-    return applyMetaOverrides({
-      id: String(playlistId),
-      name: dissname,
-      cover: playlistCover,
-      desc,
-      songs,
-    }, meta)
-  }
-  catch (e) {
-    console.warn(`[useMusicSource] sansenjian 歌单 ${playlistId} 拉取失败:`, e)
-    return null
-  }
-}
-
-/** sansenjian 歌曲封面（/getImageUrl?id=songmid） */
-async function resolveQQCoverSansenjian(baseUrl: string, mid: string): Promise<string> {
-  try {
-    const url = `${baseUrl.replace(/\/$/, '')}/getImageUrl?id=${encodeURIComponent(mid)}&size=500x500`
-    const resp = await $fetch<any>(url)
-    const data = resp?.data
-    if (typeof data === 'string') return data
-    if (data && typeof data === 'object' && typeof data.url === 'string') return data.url
-    return ''
-  }
-  catch {
-    return ''
-  }
-}
-
-/** sansenjian 歌曲 URL（/getMusicPlay?songmid=...） */
-async function resolveQQUrlSansenjian(baseUrl: string, mid: string, _quality: QQQuality): Promise<string> {
-  try {
-    const url = `${baseUrl.replace(/\/$/, '')}/getMusicPlay?songmid=${encodeURIComponent(mid)}`
-    const resp = await $fetch<any>(url)
-    return resp?.data?.url ?? ''
-  }
-  catch (e) {
-    console.warn(`[useMusicSource] sansenjian 歌曲 ${mid} url 获取失败:`, e)
-    return ''
-  }
-}
-
-/** sansenjian 歌词（/getLyric?songmid=...&isFormat=1）
- *  options.trans 生效：追加翻译到主歌词后（用换行分隔）。
- *  options.qrc/roma：sansenjian 不区分，返回同一种 LRC，忽略。
- */
-async function fetchQQLyricSansenjian(
-  baseUrl: string,
-  mid: string,
+  songmid: string,
   options: { trans?: boolean },
 ): Promise<string> {
   try {
-    const url = `${baseUrl.replace(/\/$/, '')}/getLyric?songmid=${encodeURIComponent(mid)}&isFormat=1`
+    const url = `${baseUrl.replace(/\/$/, '')}/lyric?songmid=${encodeURIComponent(songmid)}`
     const resp = await $fetch<any>(url)
+    if (resp?.result !== undefined && resp.result !== 100) {
+      console.warn(`[useMusicSource] jsososo 歌曲 ${songmid} 歌词失败: result=${resp.result}`)
+      return ''
+    }
     const data = resp?.data
     if (!data) return ''
     let result = data.lyric ?? ''
@@ -507,7 +404,7 @@ async function fetchQQLyricSansenjian(
     return result
   }
   catch (e) {
-    console.warn(`[useMusicSource] sansenjian 歌曲 ${mid} 歌词获取失败:`, e)
+    console.warn(`[useMusicSource] jsososo 歌曲 ${songmid} 歌词异常:`, e)
     return ''
   }
 }
@@ -599,9 +496,8 @@ function buildApiDataSource(apiCfg: MusicApiConfigNested | undefined): MusicData
       fetchTrans: apiCfg.qq?.fetchTrans,
       fetchRoma: apiCfg.qq?.fetchRoma,
     }
-    const qqType = cfg.type ?? 'ygking'
-    const baseUrl = cfg.baseUrl
-      ?? (qqType === 'sansenjian' ? DEFAULT_QQ_BASE_SANSENJIAN : DEFAULT_QQ_BASE_YGKING)
+    const qqType = cfg.type ?? 'jsososo'
+    const baseUrl = cfg.baseUrl || DEFAULT_QQ_BASE_JSOSOSO
     const quality = cfg.quality ?? DEFAULT_QQ_QUALITY
     // 优先使用 playlists（带元数据），回退到 playlistIds（简单 ID 列表）
     const metaList: PlaylistConfig[] = (() => {
@@ -612,11 +508,13 @@ function buildApiDataSource(apiCfg: MusicApiConfigNested | undefined): MusicData
       return []
     })()
 
-    // 按 type 选择 provider 实现
-    const fetchPlaylist = qqType === 'sansenjian' ? fetchQQPlaylistSansenjian : fetchQQPlaylistYGKing
-    const resolveUrl = qqType === 'sansenjian' ? resolveQQUrlSansenjian : resolveQQUrlYGKing
-    const fetchLyric = qqType === 'sansenjian' ? fetchQQLyricSansenjian : fetchQQLyricYGKing
-    const resolveCover = qqType === 'sansenjian' ? resolveQQCoverSansenjian : resolveQQCoverYGKing
+    // 仅支持 jsososo 后端（ygking/sansenjian 已完全删除）
+    const fetchPlaylist = fetchQQPlaylistJsososo
+    // jsososo 走解灰代理拿 URL（quality 透传）
+    const resolveUrl = resolveQQUrlJsososo
+    const fetchLyric = fetchQQLyricJsososo
+    // jsososo 封面：从 /song?songmid 拿 album.mid 拼模板
+    const resolveCover = resolveQQCoverJsososo
 
     return {
       async fetchPlaylists(): Promise<Playlist[]> {
@@ -782,6 +680,9 @@ const hybridSource: MusicDataSource = (() => {
  * 调用方在用户进入 songs 视图 / 滚动列表时调本函数补齐
  * （建议首批 8 首 + 滚动到底追加下一批）。
  *
+ * 注：jsososo 的 fetchPlaylists 已在阶段用 album.mid 拼好模板 URL（无需补齐），
+ *     因此 enrichSongCovers 在 jsososo 下是个空操作（保留兼容）。
+ *
  * @param playlist 歌单对象（会被原地修改 songs[].cover）
  * @param indexes  要补齐的歌曲索引数组
  * @param cfg     可选并发限制，默认 4
@@ -797,11 +698,13 @@ export async function enrichSongCovers(
   const apiCfg = config.music?.api as MusicApiConfigNested | undefined
   if (!apiCfg?.qq?.baseUrl) return
   const baseUrl = apiCfg.qq.baseUrl
-  const qqType = apiCfg.qq?.type ?? 'ygking'
-  const resolveCover = qqType === 'sansenjian' ? resolveQQCoverSansenjian : resolveQQCoverYGKing
 
   // 仅处理 api 歌单
   if (!playlist.id.startsWith('api:')) return
+
+  // jsososo：歌曲封面已用 album.mid 在 fetchPlaylists 阶段拼好，无需补齐
+  // （enrichSongCovers 是为旧 ygking/sansenjian 设计的兼容层；jsososo 下是空操作）
+  return
 
   const queue = [...new Set(indexes.filter((i) => i >= 0 && i < playlist.songs.length))]
   const inFlight: Promise<void>[] = []
