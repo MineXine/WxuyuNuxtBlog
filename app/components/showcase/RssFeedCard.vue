@@ -242,7 +242,6 @@ const modelIcon = computed(() => {
     .circle-card-footer-right {
       .circle-card-footer-time {
         color: hsl(var(--thyuu--color-font) / .6);
-        font-family: var(--thyuu--font-family-normal);
       }
     }
   }
