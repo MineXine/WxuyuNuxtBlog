@@ -107,6 +107,12 @@ export default defineNuxtConfig({
 			buildTime: Temporal.Now.zonedDateTimeISO().toString(),
 			// EdgeOne 检测暂时不可用
 			ci: env.TENCENTCLOUD_RUNENV === 'SCF' ? 'EdgeOne' : ciName || '',
+			// ISPEAK 说说（kkapi.open.minexine.com）—— 说说列表 + MDC 组件配置
+			ispeakDefault: {
+				apiBase: env.ISPEAK_API || 'https://kkapi.open.minexine.com/api',
+				author: env.ISPEAK_AUTHOR || '6af86a5c61a17126ab19bee5',
+				limit: Number(env.ISPEAK_LIMIT || 10),
+			},
 			// Memos 碎碎念组件 runtimeConfig（页面可覆盖 appConfig.memos）
 			memosDefault: {
 				memos: env.MEMOS_URL || 'https://s.dusays.com',

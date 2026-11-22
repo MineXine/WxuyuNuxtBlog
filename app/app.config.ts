@@ -1,7 +1,6 @@
 ﻿import type { Nav, NavItem } from '~/types/nav'
 import { Temporal } from 'temporal-polyfill'
 import blogConfig from '~~/blog.config'
-import { version } from '~~/package.json'
 
 // 图标查询：https://yesicon.app/ph?s=bold
 // 图标插件：https://marketplace.visualstudio.com/items?itemName=antfu.iconify
@@ -55,9 +54,9 @@ export default defineAppConfig({
 			wordCount: '约10万',
 		},
 
-      sidebar: {
-         show: 'left' as 'top' | 'left',
-      }
+		sidebar: {
+			show: 'left' as 'top' | 'left',
+		},
 	},
 
 	// @keep-sorted
@@ -106,7 +105,7 @@ export default defineAppConfig({
 					// { icon: 'simple-icons:nuxtdotjs', text: `主题: Clarity ${version}`, url: 'https://github.com/L33Z22L11/blog-v3' },
 					// { icon: 'ph:swatches-bold', text: '主题和组件文档', url: '/theme' },
 					{ icon: 'ph:certificate-bold', text: '萌备20251949号', url: 'https://icp.gov.moe/?keyword=20251949' },
-				]
+				],
 			},
 		] satisfies Nav,
 	},
@@ -119,91 +118,74 @@ export default defineAppConfig({
 		subtitle: blogConfig.subtitle,
 	},
 
+	hotGetConfig: {
+		Api: 'https://hot-api.liiiu.cn',
+		/** 卡片布局：'grid' 竖向卡片 / 'row' 横向单列 */
+		layout: 'row' as 'grid' | 'row',
+		/**
+		 * 「首条单栏大卡 + 其余两栏卡片」布局总开关
+		 *
+		 * - true 时忽略上面的 layout，强制使用 featured 布局
+		 * - 组件 props.featured 传布尔值可单独覆盖此全局开关
+		 * - 页面级设置（pages/hot.vue 的 pageFeaturedLayout）优先于此处
+		 */
+		featuredLayout: true,
+		timeout: 200,
+		RefreshInterval: 5 * 60 * 1000,
+	},
+
 	/** 友链页面 */
 	link: {
 		/** 无订阅源展示静音图标 */
 		remindNoFeed: true,
 		/** 友链分组内随机排序 */
 		randomInGroup: true,
-      /** 友链朋友圈API */
-      CircleApi: 'https://circle.wxuyu.top',
-      CircleEndTotal: 20,
+		/** 友链朋友圈API */
+		CircleApi: 'https://circle.wxuyu.top',
+		CircleEndTotal: 20,
 	},
-
-  essay: {
-    API: {
-      ISPEAK: 'https://ispeak.api.wxuyu.top/',
-      MEMOS: '',
-    },
-    CONFIG: {
-      ISPEAK_CONFIG: {
-        author: '69d21e1f84a9d355ffe37d55',
-        error_image: 'https://lib.bsgun.cn/Hexo-static/img/avatar.256.avif'
-      },
-      LOCAL_ESSAY: {
-        page_size: 10
-      },
-    },
-    TYPE: 'local',
-  },
-
-  hotGetConfig: {
-    Api: 'https://hot-api.liiiu.cn',
-    /** 卡片布局：'grid' 竖向卡片 / 'row' 横向单列 */
-    layout: 'row' as 'grid' | 'row',
-    /**
-     * 「首条单栏大卡 + 其余两栏卡片」布局总开关
-     *
-     * - true 时忽略上面的 layout，强制使用 featured 布局
-     * - 组件 props.featured 传布尔值可单独覆盖此全局开关
-     * - 页面级设置（pages/hot.vue 的 pageFeaturedLayout）优先于此处
-     */
-    featuredLayout: true,
-    timeout: 200,
-    RefreshInterval: 5 * 60 * 1000,
-  },
 
 	/** 左侧栏导航 */
 	nav: [
 		{
 			title: '',
 			items: [
-				{ icon: 'ph:files-bold', text: '丹青妙笔', url: '/'},
-        {
-          icon: 'ph:feather-bold',
-          text: '笔墨之连',
-          url: '#',
-          children: [
-            { icon: 'ph:archive-bold', text: '经卷藏珍', url: '/archive'},
-            { icon: 'ph:signature', text: '云篆星徽', url: '/tags' },
+				{ icon: 'ph:files-bold', text: '丹青妙笔', url: '/' },
+				{
+					icon: 'ph:feather-bold',
+					text: '笔墨之连',
+					url: '#',
+					children: [
+						{ icon: 'ph:archive-bold', text: '经卷藏珍', url: '/archive' },
+						{ icon: 'ph:signature', text: '云篆星徽', url: '/tags' },
 					],
-        },
-        {
-          icon: 'ph:link-bold',
-          text: '好友之结',
-          url: '#',
-          children: [
-            { icon: 'ph:link-bold', text: '竹林旧友', url: '/link'},
-            { icon: 'ph:fish-bold', text: '塘文集锦', url: '/circle' },
+				},
+				{
+					icon: 'ph:link-bold',
+					text: '好友之结',
+					url: '#',
+					children: [
+						{ icon: 'ph:link-bold', text: '竹林旧友', url: '/link' },
+						{ icon: 'ph:fish-bold', text: '塘文集锦', url: '/circle' },
 					],
-        },
-        {
-          icon: 'ph:function-bold',
-          text: '功能集合',
-          url: '#',
-          children: [
-            { icon: 'i-mingcute:bilibili-line', text: '追更历史', url: '/banguim' },
-            { icon: 'ph:star-of-david-bold', text:'优良精装', url:'/equipment'},
-            { icon: 'ph:steam-logo-bold', text: '游戏时刻', url: '/steam'},
-            { icon: 'ph:lightning-bold', text:'闲言碎语', url:'/memos' },
-            { icon: 'bxs:hot', text:'热搜', url:'/hot'},
-            // { icon: 'ph:cube-bold', text:'模型预览', url:'/spine'},
-            // { icon: 'ph:books-bold', text:'文档', url:'/wiki'}
+				},
+				{
+					icon: 'ph:function-bold',
+					text: '功能集合',
+					url: '#',
+					children: [
+						{ icon: 'i-mingcute:bilibili-line', text: '追更历史', url: '/banguim' },
+						{ icon: 'ph:star-of-david-bold', text: '优良精装', url: '/equipment' },
+						{ icon: 'ph:steam-logo-bold', text: '游戏时刻', url: '/steam' },
+						{ icon: 'ph:chat-teardrop-text-bold', text: '闲言碎语', url: '/ispeak' },
+						{ icon: 'bxs:hot', text: '热搜', url: '/hot' },
+						// { icon: 'ph:cube-bold', text:'模型预览', url:'/spine'},
+						// { icon: 'ph:books-bold', text:'文档', url:'/wiki'}
 					],
-        },
-        // { icon: 'ph:chats-bold', text:'​纸笺寄语', url:'/comments' },
+				},
+				// { icon: 'ph:chats-bold', text:'​纸笺寄语', url:'/comments' },
 				// { icon: 'ph:aperture-bold', text:'探索发现', url:'/discovery'},
-				{ icon: 'ph:apple-podcasts-logo-bold', text:'关于自己', url:'/about' },
+				{ icon: 'ph:apple-podcasts-logo-bold', text: '关于自己', url: '/about' },
 			],
 		},
 	] satisfies Nav,
@@ -229,39 +211,5 @@ export default defineAppConfig({
 			icon: 'ph:moon-bold',
 			tip: '深色模式',
 		},
-	},
-
-	/**
-	 * Memos 碎碎念组件默认配置
-	 *
-	 * 优先级：组件 props > 此处 appConfig.memos > 组件内置默认值
-	 *
-	 * @see app/components/memos/MemosTimeline.vue
-	 */
-	memos: {
-		/**
-		 * Memos 实例地址（不含末尾斜杠）
-		 * 留空则使用 runtimeConfig（环境变量 MEMOS_URL），再默认回退到公共实例
-		 */
-		memos: '',
-		/** Memos 用户名（走 CEL filter: creator == "users/{username}"） */
-		username: '',
-		/** 每页条数 */
-		limit: 10,
-		/** 布局模式：'list' 单列 | 'masonry' 瀑布流 */
-		layout: 'list' as 'list' | 'masonry',
-		/**
-		 * 访问令牌（评论 / 喜欢 / 非喜欢 / 收藏需要）
-		 * 留空则使用 runtimeConfig（环境变量 MEMOS_TOKEN）；两者都为空时前台只读
-		 */
-		token: '',
-		/** 页面横幅封面图 */
-		cover: '/image/PageCover/moment.avif',
-		/** 列表头像（留空则用站点作者头像；建议填 48px 小图，避免加载原图） */
-		avatar: '/image/SiteCover/avatar_48.avif',
-		/** 横幅主标题，留空则取站点作者名 */
-		heroTitle: '',
-		/** 横幅副标题，留空则取站点签名 */
-		heroDesc: '',
 	},
 })
