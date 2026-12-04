@@ -2,6 +2,8 @@
 title: 雾港纪事
 description: 一座终年被雾笼罩的港口，一个守着灯塔的年轻人，和一封迟到十年的信。
 date: 2026-11-20 09:00:00
+length: 长篇
+pinned: true
 ---
 
 ::alert{type="info"}
