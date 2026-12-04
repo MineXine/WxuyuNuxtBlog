@@ -65,6 +65,18 @@ watch(novel, (value) => {
 /** 当前选中卷 */
 const activeVolume = computed(() => novel.value?.volumes.find(volume => volume.slug === activeKey.value) ?? null)
 
+/**
+ * 只取年月日（frontmatter 的 date 可能带时分秒）
+ *
+ * @param value 日期字符串
+ * @returns YYYY-MM-DD 或空串
+ */
+function shortDate(value?: string): string {
+	if (!value)
+		return ''
+	return value.slice(0, 10)
+}
+
 /** 当前的 wiki 总条目数 */
 const wikiCount = computed(() => {
 	const novelValue = novel.value
@@ -176,11 +188,12 @@ const wikiCount = computed(() => {
 	<section v-else-if="activeVolume" class="novel-panel">
 		<ul v-if="activeVolume.items.length" class="novel-doc-list is-chapter">
 			<li v-for="(doc, index) in activeVolume.items" :key="doc.path">
-				<NuxtLink :to="doc.path" class="novel-doc">
+				<NuxtLink :to="doc.path" class="novel-doc is-chapter-row">
 					<span class="novel-doc-index">{{ String(index + 1).padStart(2, '0') }}</span>
-					<span class="novel-doc-main">
-						<span class="novel-doc-title">{{ doc.title }}</span>
-						<span v-if="doc.description" class="novel-doc-desc">{{ doc.description }}</span>
+					<span class="novel-doc-title">{{ doc.title }}</span>
+					<span class="novel-doc-meta">
+						<span>{{ doc.words }} 字</span>
+						<span v-if="shortDate(doc.date)">{{ shortDate(doc.date) }}</span>
 					</span>
 					<Icon name="ph:caret-right-bold" class="novel-doc-arrow" />
 				</NuxtLink>
@@ -199,6 +212,7 @@ const wikiCount = computed(() => {
 	flex-direction: column;
 	gap: 1rem;
 	min-height: 60vh;
+	margin: 1rem;
 }
 
 .novel-back {
@@ -398,6 +412,35 @@ const wikiCount = computed(() => {
 	opacity: 0;
 	color: var(--c-text-3);
 	transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+/* 章节行：编号 + 标题 + 右侧字数/日期 */
+.novel-doc.is-chapter-row {
+	flex-wrap: nowrap;
+	gap: 0.75rem;
+}
+
+.novel-doc.is-chapter-row .novel-doc-title {
+	flex: 1;
+	overflow: hidden;
+	min-width: 0;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.novel-doc-meta {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.72rem;
+	color: var(--c-text-3);
+
+	span + span::before {
+		content: "·";
+		opacity: 0.6;
+		margin-right: 0.5em;
+	}
 }
 
 /* wiki 目录下没有编号，标题直接占满 */

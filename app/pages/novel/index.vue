@@ -35,6 +35,24 @@ function formatWords(count: number): string {
 	return count >= 10000 ? `${(count / 10000).toFixed(1)}万` : String(count)
 }
 
+/** 篇幅筛选（全部 / 长篇 / 短篇） */
+const activeLength = ref<'all' | '长篇' | '短篇'>('all')
+
+/** 筛选按钮（带各类计数） */
+const lengthOptions = computed(() => {
+	const all = novels.value
+	return [
+		{ value: 'all' as const, label: '全部', count: all.length },
+		{ value: '长篇' as const, label: '长篇', count: all.filter(item => item.length === '长篇').length },
+		{ value: '短篇' as const, label: '短篇', count: all.filter(item => item.length === '短篇').length },
+	]
+})
+
+/** 当前筛选下的列表（后端已按置顶 + 日期排好序） */
+const visibleNovels = computed(() => activeLength.value === 'all'
+	? novels.value
+	: novels.value.filter(item => item.length === activeLength.value))
+
 /** 总统计 */
 const stats = computed(() => ({
 	novels: novels.value.length,
@@ -80,9 +98,28 @@ const stats = computed(() => ({
 		</div>
 	</section>
 
+	<!-- 篇幅筛选 -->
+	<div v-if="novels.length" class="novel-filter" aria-label="篇幅筛选">
+		<button
+			v-for="option in lengthOptions"
+			:key="option.value"
+			type="button"
+			class="novel-filter-item"
+			:class="{ 'is-active': activeLength === option.value }"
+			@click="activeLength = option.value"
+		>
+			{{ option.label }}
+			<small>{{ option.count }}</small>
+		</button>
+	</div>
+
 	<p v-if="tree?.error" class="novel-warn">
 		{{ tree.error }}
 	</p>
+
+	<div v-if="novels.length && !visibleNovels.length" class="novel-empty">
+		<p>这个分类下还没有作品</p>
+	</div>
 
 	<div v-if="!novels.length" class="novel-empty">
 		<p>书库还空着。</p>
@@ -94,7 +131,7 @@ const stats = computed(() => ({
 	<!-- 小说列表（横向卡片：左封面 + 右书名/最近更新/统计） -->
 	<div v-else class="novel-list">
 		<NuxtLink
-			v-for="novel in novels"
+			v-for="novel in visibleNovels"
 			:key="novel.slug"
 			:to="`/novel/${encodeURIComponent(novel.slug)}`"
 			class="novel-item"
@@ -106,9 +143,14 @@ const stats = computed(() => ({
 
 			<div class="novel-item-body">
 				<div class="novel-item-head">
+					<span v-if="novel.pinned" class="novel-item-pin">
+						<Icon name="ph:push-pin-fill" />
+						置顶
+					</span>
 					<h2 class="novel-item-title">
 						{{ novel.name }}
 					</h2>
+					<span class="novel-item-length">{{ novel.length }}</span>
 					<span v-if="novel.hidden" class="novel-item-badge">已隐藏</span>
 				</div>
 
@@ -142,6 +184,7 @@ const stats = computed(() => ({
 	flex-direction: column;
 	gap: 1.1rem;
 	min-height: 60vh;
+	margin: 1rem;
 }
 
 /* Hero —— 与说说页同一套版式，换成书系的靛蓝调 */
@@ -257,6 +300,47 @@ const stats = computed(() => ({
 	}
 }
 
+/* 篇幅筛选条 */
+.novel-filter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}
+
+.novel-filter-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35em;
+	padding: 0.3em 0.9em;
+	border: 1px solid color-mix(in srgb, var(--c-text) 12%, transparent);
+	border-radius: 999px;
+	background: transparent;
+	font-size: 0.8rem;
+	color: var(--c-text-2);
+	transition: all 0.18s ease;
+	cursor: pointer;
+
+	small {
+		font-size: 0.72em;
+		color: var(--c-text-3);
+	}
+
+	&:hover {
+		border-color: color-mix(in srgb, var(--c-primary) 55%, transparent);
+		color: var(--c-primary);
+	}
+
+	&.is-active {
+		border-color: transparent;
+		background: var(--c-primary);
+		color: #FFF;
+
+		small {
+			color: color-mix(in srgb, #FFF 80%, transparent);
+		}
+	}
+}
+
 /* 小说列表：一行一个的横向卡片 */
 .novel-list {
 	display: flex;
@@ -331,6 +415,25 @@ const stats = computed(() => ({
 	font-weight: 700;
 	color: var(--c-text);
 	transition: color 0.18s ease;
+}
+
+.novel-item-pin {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.2em;
+	padding: 0.05em 0.45em;
+	border-radius: 4px;
+	background: color-mix(in srgb, var(--c-primary) 16%, transparent);
+	font-size: 0.68rem;
+	color: var(--c-primary);
+}
+
+.novel-item-length {
+	padding: 0.05em 0.45em;
+	border-radius: 4px;
+	background: color-mix(in srgb, var(--c-text) 8%, transparent);
+	font-size: 0.68rem;
+	color: var(--c-text-3);
 }
 
 .novel-item-badge {
