@@ -13,6 +13,12 @@ function pluginPath(path: string) {
 	return pathToFileURL(resolve(`./remark-plugins/${path}.ts`)).href
 }
 
+/** 路径分隔符（Windows 反斜杠转正斜杠） */
+const BACKSLASH_RE = /\\/g
+
+/** markdown 扩展名 */
+const MD_EXT_RE = /\.mdx?$/
+
 // 此处配置无需修改
 export default defineNuxtConfig({
 	app: {
@@ -222,6 +228,17 @@ ${packageJson.homepage}
 		},
 		'content:file:afterParse': (ctx) => {
 			const { permalink, path } = ctx.content as Record<string, string | undefined>
+			// 小说正文：默认的 path 会把中文目录名 slug 化成 /novel///03 这种，
+			// 这里按真实文件路径重建，保留「卷名 / 章节名」原文
+			const filePath = String((ctx.file as { path?: string } | undefined)?.path ?? '').replace(BACKSLASH_RE, '/')
+			const novelIndex = filePath.indexOf('/content/novel/')
+			if (novelIndex >= 0) {
+				const relativePath = filePath.slice(novelIndex + '/content/'.length).replace(MD_EXT_RE, '')
+				ctx.content.path = `/${relativePath}`
+				// 小说正文归到「小说」分类，阅读页不显示「未分类」
+				ctx.content.categories = ['小说']
+				return
+			}
 			// 优先使用自定义链接（permalink/abbrlink），其次隐藏基于文件路由的 URL 中的 /posts 前缀
 			if (permalink)
 				ctx.content.path = permalink
