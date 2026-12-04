@@ -25,6 +25,16 @@ const { data: tree } = await useAsyncData(
 /** 小说列表 */
 const novels = computed(() => tree.value?.novels ?? [])
 
+/**
+ * 字数格式化：过万折成「X万」
+ *
+ * @param count 字数
+ * @returns 展示文本
+ */
+function formatWords(count: number): string {
+	return count >= 10000 ? `${(count / 10000).toFixed(1)}万` : String(count)
+}
+
 /** 总统计 */
 const stats = computed(() => ({
 	novels: novels.value.length,
@@ -81,34 +91,44 @@ const stats = computed(() => ({
 		</p>
 	</div>
 
-	<!-- 小说卡片 -->
-	<div v-else class="novel-grid">
+	<!-- 小说列表（横向卡片：左封面 + 右书名/最近更新/统计） -->
+	<div v-else class="novel-list">
 		<NuxtLink
 			v-for="novel in novels"
 			:key="novel.slug"
 			:to="`/novel/${encodeURIComponent(novel.slug)}`"
-			class="novel-card"
+			class="novel-item"
 		>
 			<div class="novel-cover" :class="{ 'has-image': !!novel.cover }">
 				<img v-if="novel.cover" :src="novel.cover" :alt="novel.name" loading="lazy">
 				<span v-else class="novel-cover-fallback">{{ novel.name.slice(0, 1) }}</span>
 			</div>
 
-			<div class="novel-card-body">
-				<h2 class="novel-card-title">
-					{{ novel.name }}
-				</h2>
-				<p v-if="novel.summary" class="novel-card-summary">
-					{{ novel.summary }}
+			<div class="novel-item-body">
+				<div class="novel-item-head">
+					<h2 class="novel-item-title">
+						{{ novel.name }}
+					</h2>
+					<span v-if="novel.hidden" class="novel-item-badge">已隐藏</span>
+				</div>
+
+				<p v-if="novel.latest" class="novel-item-latest">
+					最近更新：{{ novel.latest.title }}
 				</p>
-				<p v-else class="novel-card-summary is-muted">
-					暂无简介
+				<p v-else class="novel-item-latest is-muted">
+					还没有章节
 				</p>
 
-				<div class="novel-card-meta">
-					<span><Icon name="ph:stack-bold" />{{ novel.counts.volumes }} 卷</span>
-					<span><Icon name="ph:file-text-bold" />{{ novel.counts.docs }} 篇</span>
-					<span v-if="novel.counts.wiki"><Icon name="ph:bookmarks-bold" />{{ novel.counts.wiki }} 条设定</span>
+				<p v-if="novel.summary" class="novel-item-summary">
+					{{ novel.summary }}
+				</p>
+
+				<div class="novel-item-meta">
+					<span>{{ novel.counts.docs }} 章</span>
+					<span>{{ formatWords(novel.wordCount) }} 字</span>
+					<span>{{ novel.counts.volumes }} 卷</span>
+					<span class="novel-item-meta-status" :class="{ 'is-done': novel.status.includes('完结') }">{{ novel.status }}</span>
+					<span v-if="novel.counts.wiki">{{ novel.counts.wiki }} 条设定</span>
 				</div>
 			</div>
 		</NuxtLink>
@@ -237,39 +257,45 @@ const stats = computed(() => ({
 	}
 }
 
-/* 卡片网格 */
-.novel-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-	gap: 1rem;
-}
-
-.novel-card {
+/* 小说列表：一行一个的横向卡片 */
+.novel-list {
 	display: flex;
 	flex-direction: column;
-	overflow: hidden;
-	border: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent);
-	border-radius: 14px;
+	gap: 0.7rem;
+}
+
+.novel-item {
+	display: flex;
+	gap: 1rem;
+	padding: 0.95rem 1.1rem;
+	border: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
+	border-radius: 12px;
 	background: var(--c-bg-1);
-	transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
 	&:hover {
-		border-color: color-mix(in srgb, var(--c-primary) 45%, transparent);
-		box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--c-primary) 40%, transparent);
-		transform: translateY(-2px);
+		border-color: color-mix(in srgb, var(--c-primary) 42%, transparent);
+		box-shadow: 0 6px 20px -14px color-mix(in srgb, var(--c-primary) 45%, transparent);
+
+		.novel-item-title {
+			color: var(--c-primary);
+		}
 	}
 }
 
+/* 竖版小封面（3:4） */
 .novel-cover {
 	display: flex;
+	flex: none;
 	align-items: center;
 	justify-content: center;
-	position: relative;
 	overflow: hidden;
-	aspect-ratio: 3 / 2;
+	width: 4.5rem;
+	aspect-ratio: 3 / 4;
+	border-radius: 6px;
 	background:
-		radial-gradient(circle at 70% 20%, color-mix(in srgb, var(--c-primary) 26%, transparent), transparent 60%),
-		color-mix(in srgb, var(--c-primary) 8%, var(--c-bg-2, var(--c-bg-1)));
+		radial-gradient(circle at 70% 20%, color-mix(in srgb, var(--c-primary) 24%, transparent), transparent 60%),
+		color-mix(in srgb, var(--c-primary) 7%, var(--c-bg-2, var(--c-bg-1)));
 
 	img {
 		width: 100%;
@@ -279,57 +305,102 @@ const stats = computed(() => ({
 }
 
 .novel-cover-fallback {
-	font-size: 2.6rem;
+	font-size: 1.7rem;
 	font-weight: 800;
-	letter-spacing: 0.1em;
-	color: color-mix(in srgb, var(--c-primary) 60%, transparent);
+	color: color-mix(in srgb, var(--c-primary) 55%, transparent);
 }
 
-.novel-card-body {
+.novel-item-body {
 	display: flex;
 	flex: 1;
 	flex-direction: column;
-	gap: 0.35rem;
-	padding: 0.9rem 1rem 1rem;
+	gap: 0.25rem;
+	min-width: 0;
 }
 
-.novel-card-title {
+.novel-item-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5em;
+}
+
+.novel-item-title {
 	margin: 0;
-	font-size: 1.05rem;
+	font-size: 1.02rem;
 	font-weight: 700;
 	color: var(--c-text);
+	transition: color 0.18s ease;
 }
 
-.novel-card-summary {
-	display: -webkit-box;
-	flex: 1;
+.novel-item-badge {
+	padding: 0.05em 0.45em;
+	border-radius: 4px;
+	background: color-mix(in srgb, var(--c-text) 10%, transparent);
+	font-size: 0.68rem;
+	color: var(--c-text-3);
+}
+
+.novel-item-status {
+	padding: 0.05em 0.5em;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--c-primary) 14%, transparent);
+	font-size: 0.68rem;
+	color: var(--c-primary);
+
+	&.is-done {
+		background: color-mix(in srgb, var(--c-text) 10%, transparent);
+		color: var(--c-text-3);
+	}
+}
+
+.novel-item-latest {
 	overflow: hidden;
 	margin: 0;
-	font-size: 0.82rem;
-	-webkit-line-clamp: 2;
-	line-height: 1.6;
+	font-size: 0.8rem;
+	white-space: nowrap;
+	text-overflow: ellipsis;
 	color: var(--c-text-2);
-	-webkit-box-orient: vertical;
 
 	&.is-muted {
 		color: var(--c-text-3);
 	}
 }
 
-.novel-card-meta {
+.novel-item-summary {
+	display: -webkit-box;
+	overflow: hidden;
+	margin: 0.1rem 0 0;
+	font-size: 0.78rem;
+	-webkit-line-clamp: 1;
+	line-height: 1.55;
+	color: var(--c-text-3);
+	-webkit-box-orient: vertical;
+}
+
+.novel-item-meta {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.8rem;
-	margin-top: 0.3rem;
-	padding-top: 0.55rem;
-	border-top: 1px solid color-mix(in srgb, var(--c-text) 7%, transparent);
-	font-size: 0.75rem;
+	align-items: center;
+	gap: 0.75rem;
+	margin-top: 0.35rem;
+	font-size: 0.74rem;
 	color: var(--c-text-3);
 
 	span {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25em;
+		position: relative;
+	}
+
+	/* 竖线分隔，贴近参考稿 */
+	span + span::before {
+		content: "";
+		position: absolute;
+		left: -0.38rem;
+		width: 1px;
+		height: 0.7em;
+		background: color-mix(in srgb, var(--c-text) 18%, transparent);
 	}
 }
 

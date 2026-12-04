@@ -92,6 +92,8 @@ export interface NovelDoc {
 	path: string
 	/** 排序权重（frontmatter.order，缺省按文件名） */
 	order: number
+	/** 正文字数 */
+	words: number
 }
 
 /** 一个分组（大章节 / wiki 分类） */
@@ -122,6 +124,14 @@ export interface Novel {
 	wikiLoose: NovelDoc[]
 	/** 大章节（除 wiki 外的文件夹） */
 	volumes: NovelGroup[]
+	/** 最新章节（最后一卷的最后一章） */
+	latest: { title: string, volume: string } | null
+	/** 正文字数（所有章节去空白后的字符数） */
+	wordCount: number
+	/** 连载状态（index.md 的 status，默认「连载中」） */
+	status: string
+	/** 是否隐藏（index.md 的 hidden） */
+	hidden: boolean
 	/** 统计 */
 	counts: { volumes: number, docs: number, wiki: number }
 }
@@ -131,6 +141,23 @@ export interface NovelTree {
 	novels: Novel[]
 	/** 扫描失败时的说明（空串表示正常） */
 	error: string
+}
+
+/** markdown 标记（标题井号、强调星号、链接括号、代码反引号等） */
+const MD_MARKUP_RE = /[#*>`~_[\]()!|]|^\s*[-+]\s/gm
+
+/** 所有空白 */
+const ALL_SPACE_RE = /\s/g
+
+/**
+ * 统计正文可见字符数
+ *
+ * @param raw md 原文
+ * @returns 字符数（中文按字，英文按字母）
+ */
+function countWords(raw: string): number {
+	const body = raw.replace(FRONTMATTER_RE, '')
+	return body.replace(MD_MARKUP_RE, '').replace(ALL_SPACE_RE, '').length
 }
 
 /**
@@ -196,9 +223,9 @@ function compareDirName(a: string, b: string): number {
  * @param raw md 原文
  * @returns 解析结果
  */
-function parseFrontmatter(raw: string): { title: string, description: string, date: string, order: number } {
+function parseFrontmatter(raw: string): { title: string, description: string, date: string, order: number, status: string, hidden: boolean } {
 	const matched = raw.match(FRONTMATTER_RE)
-	const result = { title: '', description: '', date: '', order: Number.NaN }
+	const result = { title: '', description: '', date: '', order: Number.NaN, status: '', hidden: false }
 	if (!matched)
 		return result
 	for (const line of matched[1].split(LINE_SPLIT_RE)) {
@@ -216,6 +243,10 @@ function parseFrontmatter(raw: string): { title: string, description: string, da
 			result.date = value
 		else if (key === 'order')
 			result.order = Number(value)
+		else if (key === 'status')
+			result.status = value
+		else if (key === 'hidden')
+			result.hidden = value === 'true'
 	}
 	return result
 }
@@ -258,6 +289,7 @@ async function readDocs(dir: string, root: string): Promise<NovelDoc[]> {
 			description: meta.description,
 			path,
 			order: Number.isFinite(meta.order) ? meta.order : Number.MAX_SAFE_INTEGER,
+			words: countWords(raw),
 		})
 	}
 
@@ -331,12 +363,16 @@ async function readNovel(contentRoot: string, publicRoot: string, slug: string):
 	let name = slug
 	let summary = ''
 	let date = ''
+	let status = '连载中'
+	let hidden = false
 	try {
 		const raw = await readFile(join(novelDir, INDEX_FILE), 'utf8')
 		const meta = parseFrontmatter(raw)
 		name = meta.title || slug
 		summary = meta.description
 		date = meta.date
+		status = meta.status || status
+		hidden = meta.hidden
 	}
 	catch {
 		// 没有 index.md 就用目录名
@@ -367,12 +403,20 @@ async function readNovel(contentRoot: string, publicRoot: string, slug: string):
 		wiki: wiki.reduce((sum, group) => sum + group.items.length, 0) + wikiLoose.length,
 	}
 
+	// 最新一章 = 最后一个有序章的卷的最后一篇
+	const lastVolume = volumes.toReversed().find(volume => volume.items.length > 0)
+	const lastDoc = lastVolume?.items.at(-1)
+
 	return {
 		slug,
 		name,
 		summary,
 		date,
 		cover: await findCover(publicRoot, slug),
+		latest: lastVolume && lastDoc ? { title: lastDoc.title, volume: lastVolume.name } : null,
+		wordCount: volumes.reduce((sum, volume) => sum + volume.items.reduce((inner, doc) => inner + doc.words, 0), 0),
+		status,
+		hidden,
 		wiki,
 		wikiLoose,
 		volumes,
