@@ -13,9 +13,19 @@ const route = useRoute()
 const layoutStore = useLayoutStore()
 layoutStore.setAside(['toc', 'blog-presence'])
 
+/** 内容路径（解码后）—— route.path 对中文 / 空格保留 %xx 编码，库里存的是原文 */
+const contentPath = computed(() => {
+	try {
+		return decodeURI(route.path)
+	}
+	catch {
+		return route.path
+	}
+})
+
 const { data: post } = await useAsyncData(
-	route.path,
-	() => queryCollection('content').path(route.path).first(),
+	contentPath,
+	() => queryCollection('content').path(contentPath.value).first(),
 )
 
 const contentStore = useContentStore()
