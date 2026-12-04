@@ -58,6 +58,9 @@ const CN_NUMERALS: Record<string, number> = {
 	九: 9,
 }
 
+/** 超过这个字数算长篇（frontmatter 没写 length 时用） */
+const LONG_NOVEL_WORDS = 30000
+
 /** 纯阿拉伯数字 */
 const DIGITS_RE = /^\d+$/
 
@@ -92,6 +95,8 @@ export interface NovelDoc {
 	path: string
 	/** 排序权重（frontmatter.order，缺省按文件名） */
 	order: number
+	/** 发布时间（frontmatter.date） */
+	date: string
 	/** 正文字数 */
 	words: number
 }
@@ -132,6 +137,10 @@ export interface Novel {
 	status: string
 	/** 是否隐藏（index.md 的 hidden） */
 	hidden: boolean
+	/** 篇幅类型（index.md 的 length，缺省按字数判断） */
+	length: '长篇' | '短篇'
+	/** 是否置顶（index.md 的 pinned） */
+	pinned: boolean
 	/** 统计 */
 	counts: { volumes: number, docs: number, wiki: number }
 }
@@ -223,9 +232,9 @@ function compareDirName(a: string, b: string): number {
  * @param raw md 原文
  * @returns 解析结果
  */
-function parseFrontmatter(raw: string): { title: string, description: string, date: string, order: number, status: string, hidden: boolean } {
+function parseFrontmatter(raw: string): { title: string, description: string, date: string, order: number, status: string, hidden: boolean, length: string, pinned: boolean } {
 	const matched = raw.match(FRONTMATTER_RE)
-	const result = { title: '', description: '', date: '', order: Number.NaN, status: '', hidden: false }
+	const result = { title: '', description: '', date: '', order: Number.NaN, status: '', hidden: false, length: '', pinned: false }
 	if (!matched)
 		return result
 	for (const line of matched[1].split(LINE_SPLIT_RE)) {
@@ -247,6 +256,10 @@ function parseFrontmatter(raw: string): { title: string, description: string, da
 			result.status = value
 		else if (key === 'hidden')
 			result.hidden = value === 'true'
+		else if (key === 'length')
+			result.length = value
+		else if (key === 'pinned')
+			result.pinned = value === 'true'
 	}
 	return result
 }
@@ -289,6 +302,7 @@ async function readDocs(dir: string, root: string): Promise<NovelDoc[]> {
 			description: meta.description,
 			path,
 			order: Number.isFinite(meta.order) ? meta.order : Number.MAX_SAFE_INTEGER,
+			date: meta.date,
 			words: countWords(raw),
 		})
 	}
@@ -365,6 +379,8 @@ async function readNovel(contentRoot: string, publicRoot: string, slug: string):
 	let date = ''
 	let status = '连载中'
 	let hidden = false
+	let lengthRaw = ''
+	let pinned = false
 	try {
 		const raw = await readFile(join(novelDir, INDEX_FILE), 'utf8')
 		const meta = parseFrontmatter(raw)
@@ -373,6 +389,8 @@ async function readNovel(contentRoot: string, publicRoot: string, slug: string):
 		date = meta.date
 		status = meta.status || status
 		hidden = meta.hidden
+		lengthRaw = meta.length
+		pinned = meta.pinned
 	}
 	catch {
 		// 没有 index.md 就用目录名
@@ -407,6 +425,12 @@ async function readNovel(contentRoot: string, publicRoot: string, slug: string):
 	const lastVolume = volumes.toReversed().find(volume => volume.items.length > 0)
 	const lastDoc = lastVolume?.items.at(-1)
 
+	// 篇幅：优先看 index.md 的 length，没写就按字数判断
+	const totalWords = volumes.reduce((sum, volume) => sum + volume.items.reduce((inner, doc) => inner + doc.words, 0), 0)
+	const length = lengthRaw === '长篇' || lengthRaw === '短篇'
+		? lengthRaw
+		: (totalWords >= LONG_NOVEL_WORDS ? '长篇' : '短篇')
+
 	return {
 		slug,
 		name,
@@ -414,9 +438,11 @@ async function readNovel(contentRoot: string, publicRoot: string, slug: string):
 		date,
 		cover: await findCover(publicRoot, slug),
 		latest: lastVolume && lastDoc ? { title: lastDoc.title, volume: lastVolume.name } : null,
-		wordCount: volumes.reduce((sum, volume) => sum + volume.items.reduce((inner, doc) => inner + doc.words, 0), 0),
+		wordCount: totalWords,
 		status,
 		hidden,
+		length,
+		pinned,
 		wiki,
 		wikiLoose,
 		volumes,
@@ -439,6 +465,12 @@ async function scanTree(): Promise<NovelTree> {
 		const novels: Novel[] = []
 		for (const slug of slugs)
 			novels.push(await readNovel(contentRoot, publicRoot, slug))
+		// 置顶优先，再按简介里的日期倒序
+		novels.sort((a, b) => {
+			if (a.pinned !== b.pinned)
+				return a.pinned ? -1 : 1
+			return (b.date || '').localeCompare(a.date || '')
+		})
 		return { novels, error: '' }
 	}
 	catch (error) {
