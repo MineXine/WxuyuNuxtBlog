@@ -8,6 +8,11 @@ type ArticleType = keyof typeof blogConfig.article.types
 // 文章类型已在 blog.config 中定义，此处使用 any 类型绕过 zod 类型验证
 const articleTypes = Object.keys(blogConfig.article.types) as any
 
+export interface AiNoticeSchema {
+	/** 辅助创作的 AI 名称，如「腾讯元宝」「Claude」「ChatGPT」 */
+	type?: string
+}
+
 export interface ModelAssetsSchema {
 	/** 骨架文件（.skel 二进制 / .json） */
 	ModelSkel?: string
@@ -74,6 +79,10 @@ const articleSchema = z.object({
 		ModelSkel: z.string().optional(),
 		ModelImage: z.string().optional(),
 		ModelAtlas: z.string().optional(),
+	}).optional(),
+
+	AiNotice: z.object({
+		type: z.string().optional(),
 	}).optional(),
 
 	readingTime: z.object({
