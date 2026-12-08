@@ -120,7 +120,7 @@ link: "https://blog.liushen.fun/posts/59fe844d/"
   /* 友链页面模块美化 */
   /* 由苏晓河进行编写以及调整 */
   /* 时间：2025年3月7日 */
-
+  
   .volantis-flink-list .flink-list-item {
     margin: 8px;
     width: calc(100% / 4 - 16px);
@@ -128,47 +128,47 @@ link: "https://blog.liushen.fun/posts/59fe844d/"
     line-height: 1.4;
     height: 100%
   }
-
+  
   @media screen and (min-width: 2048px) {
     .volantis-flink-list .flink-list-item {
         width:calc(100% / 5 - 16px)
     }
   }
-
+  
   @media screen and (max-width: 768px) {
     .volantis-flink-list .flink-list-item {
         width:calc(100% / 3 - 16px)
     }
   }
-
+  
   @media screen and (max-width: 500px) {
     .volantis-flink-list .flink-list-item {
         width:calc(100% / 2 - 16px)
     }
   }
-
+  
   .volantis-flink-list .flink-list-item .img {
     height: 150px
   }
-
+  
   @media screen and (max-width: 450px) {
     .volantis-flink-list .flink-list-item .img {
         height:130px
     }
   }
-
+  
   .volantis-flink-list .flink-list-item .img img {
     width: 100%;
     height: 100%;
     pointer-events: none;
     object-fit: cover
   }
-
+  
   .volantis-flink-list .flink-list-item .info {
     margin-top: 8px;
     height: 55px;
   }
-
+  
   .volantis-flink-list .flink-list-item .info img {
     width: 32px;
     height: 32px;
@@ -182,11 +182,11 @@ link: "https://blog.liushen.fun/posts/59fe844d/"
     -ms-transition: height .5s ease,width .5s ease,margin .5s ease!important;
     transition: height .5s ease,width .5s ease,margin .5s ease!important
   }
-
+  
   .volantis-flink-list .flink-list-item .info span {
     display: block
   }
-
+  
   .volantis-flink-list .flink-list-item .info .title {
     font-weight: 600;
     font-size: var(--global-font-size);
@@ -201,7 +201,7 @@ link: "https://blog.liushen.fun/posts/59fe844d/"
     -ms-transition: color .3s ease;
     transition: color .3s ease
   }
-
+  
   .volantis-flink-list .flink-list-item .info .desc {
     font-size: var(--global-font-size);
     word-wrap: break-word;
@@ -212,17 +212,17 @@ link: "https://blog.liushen.fun/posts/59fe844d/"
     overflow: hidden;
     -webkit-line-clamp: 2
   }
-
+  
   .volantis-flink-list .flink-list-item:hover .info img {
     width: 0;
     height: 0;
     margin-right: 0
   }
-
+  
   .volantis-flink-list .flink-list-item:hover .info .title {
     color: #ff5722
   }
-
+  
   .volantis-flink-list .flink-list-item .img {
     background: var(--card-bg);
     -webkit-box-shadow: var(--card-box-shadow);
@@ -245,7 +245,7 @@ link: "https://blog.liushen.fun/posts/59fe844d/"
     transition: filter 375ms ease-in .2s;
     border-radius: 12px;
     }
-
+  
   .volantis-flink-list .flink-list-item .info img {
     width: 32px;
     height: 32px;
@@ -301,7 +301,7 @@ link: "https://blog.liushen.fun/posts/59fe844d/"
   /* 友链检查延迟美化以及卡片美化(轻笑) */
   /* 由苏晓河进行编写以及调整 */
   /* 时间：2025年3月7日 */
-
+  
   /* 1.美化延迟卡片 */
   .state {
     position: absolute;
@@ -471,7 +471,7 @@ link: "https://blog.liushen.fun/posts/59fe844d/"
   #flink-banners .banner-button-group .banner-button.secondary {
       color: var(--anzhiyu-fontcolor);
   }
-
+  
   #flink-banners .banner-button-group .banner-button {
       color: var(--anzhiyu-card-bg);
   }
@@ -569,7 +569,7 @@ link: "https://blog.liushen.fun/posts/59fe844d/"
       border-radius: 50%;
       object-fit: cover;
   }
-
+  
   [data-theme=dark] #skills-tags-group-all .tags-group-icon img {
       filter: none;
   }
@@ -624,7 +624,7 @@ link: "https://blog.liushen.fun/posts/59fe844d/"
     0% {
         transform: translateX(0)
     }
-
+  
     100% {
         transform: translateX(-50%)
     }
@@ -688,6 +688,4 @@ function addFriendLinksInFooter() {
 
 ## 后记
 因为最近一些事情，比如：把stellar的wiki页面搬过来（无法使用，放弃），完善部分代码以及调整样式表整理资料，尝试使用css函数调用来简单化样式表（50%进度）。
-AiNotice:
-  type: 腾讯元宝
 大部分原因是因为没有什么可以写的导致断更以及部分小伙伴说标题与链接中的标题不匹配，这些也在优化调整。
