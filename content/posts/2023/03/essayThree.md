@@ -6,6 +6,8 @@ updated: 2023-12-07 14:09:00
 cover: https://sourceimage.s3.bitiful.net/img/default_cover_55.avif
 categories: [技术探索]
 tags: [hexo, butterfly, 美化]
+AiNotice:
+  type: Claude
 ---
 ## 原文来源
 {% link Butterfly的魔改教程：即刻短文页,亦小封,https://meuicat.com/posts/1cdf15f7.html %}
@@ -174,7 +176,7 @@ mixin renderArticle(item)
             let aplayer = item.aplayer ? `<div class="icat-bber-music"><meting-js server="${item.aplayer.server}" type="song" id="${item.aplayer.id}" mutex="true" preload="none" theme="var(--icat-blue)" data-lrctype="0"></meting-js></div>` : '';
             if (item.video) video = item.video.player ? `<div class="icat-bber-video"><video src="${item.video.player}" controls="controls" style="object-fit: cover;"></video></div>` : item.video.bilibili ? `<div class="icat-bber-video"><iframe src="//player.bilibili.com/player.html?bvid=${item.video.bilibili.match(/(BV\w+)/)[1]}${item.video.autoplay ? '&autoplay=1' : '&autoplay=0'}" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe></div>` : '';
             let link = item.link ? ((type = item.link.split(' || ')), `<a class="icat-bber-content-link" href='${type[0].startsWith('/') ? type[0] : (type[0].startsWith('http') ? type[0] : 'https://' + type[0])}' title="${type.length > 1 ? type[1] : '跳转到短文指引的链接' }" target="_blank"><i class="iconfont icat-jump-link"></i>链接</a>`) : '';
-            
+
             return `
                 <div class="icat-bber-item">
                     <div class="icat-bber-content">
@@ -249,9 +251,9 @@ mixin renderArticle(item)
                 link = content.match(linkRegex),
                 type = '',
                 from = content.match(fromRegex);
-            
+
             if (item.resourceList.length) {
-                if (!img) img = [];  
+                if (!img) img = [];
                 item.resourceList.forEach(e => {
                     if (e.externalLink) img.push(e.externalLink);
                     else img.push(`${baseUrl}/o/r/${e.uid}`);
@@ -358,7 +360,7 @@ pjax:
                 +maxWidth768()
                     width: 100%
                     margin-right: 0px
-                    
+
                 &:hover
                     border-color: var(--icat-blue)
 
@@ -526,7 +528,7 @@ pjax:
             justify-content: center
             margin-bottom: 2rem
             color: var(--icat-secondtext)
-    
+
     .icat-bber-loading
         position: revert !important
         margin: 0 auto
@@ -601,7 +603,7 @@ pjax:
                 .icat-bber-item
                     hr
                         opacity: 0.2
-            
+
             .icat-bber-music .aplayer,
             .aplayer .aplayer-lrc:before,
             .aplayer .aplayer-lrc:after
@@ -1285,29 +1287,29 @@ essay_list:
   - content: 即刻短文测试
     date: 2023/07/31 15:30:50
     from: iPhone XR
-    video: 
+    video:
       player: /video/1.mp4
 
   - content: 测试bilibili视频
     date: 2023/07/31 15:30:50
-    video: 
+    video:
       bilibili: //player.bilibili.com/player.html?aid=913951276&bvid=BV1RM4y1p75T&cid=1211165267&page=1
 
   - content: bilibili网页链接
     date: 2023/07/31 15:30:50
-    video: 
+    video:
       bilibili: https://www.bilibili.com/video/BV17T4y1A7eW/?spm_id_from=333.1007.tianma.1-3-3.click
 
   - content: bilibili单bv号
     date: 2023/07/31 15:30:50
-    video: 
+    video:
       bilibili: BV17T4y1A7eW
       autoplay: true
 
   - content: 完噜 还剩一天让我咋准备 😭
     date: 2023/05/11 20:35:42
     from: iPhone XR
-    image: 
+    image:
       - https://s11.ax1x.com/2023/05/11/p9sKEh8.jpg
 
   - content: 如果要定义 那就是下班后的日落和在家等我下班的她~
@@ -1325,7 +1327,7 @@ essay_list:
   - content: 爱看 但还是得吃我一拳
     date: 2023/04/22 15:10:30
     from: iPhone XR
-    image: 
+    image:
       - https://s11.ax1x.com/2023/05/03/p9JqGXd.jpg
       - https://s11.ax1x.com/2023/05/03/p9Jq86H.jpg
 
@@ -1333,7 +1335,7 @@ essay_list:
     date: 2023/03/24 16:54:25
     from: iPhone XR
     link: https://meuicat.com/blog/14/
-    image: 
+    image:
       - https://s11.ax1x.com/2023/05/02/p9GosYQ.jpg
 
   - content: 各种观影史集于一体！人生足迹页诞生咯~
@@ -1453,7 +1455,7 @@ mixin postUI(posts)
 +    include ./essay_mini.pug
   each article , index in page.posts.data
     .recent-post-item
-  
+
   ···
 ```
 创建 [blogRoot]/themes/butterfly/layout/includes/mixins/essay_mini.pug 页面，并新增以下内容
@@ -1905,7 +1907,7 @@ inject:
 ``` JS
 if (document.querySelector('#bber-talk')) {
       var swiper = new Swiper('.swiper-container', {
-        direction: 'vertical', 
+        direction: 'vertical',
         loop: true,
         autoplay: {
         delay: 3000,
@@ -1951,7 +1953,7 @@ if (document.querySelector('#bber-talk')) {
 **首页滚动**              |	 ✅
 **快速评论**              |	 ✅
 **本地修改yml发布**       |	 ✅
-**aplayer**               |	✅ 
+**aplayer**               |	✅
 **单曲音乐**              |  ✅
 **插件版本**	            |  ❌
 
@@ -2827,4 +2829,6 @@ var anzhiyu = {
 anzhiyu.initIndexEssay();
 anzhiyu.changeTimeInEssay();
 anzhiyu.reflashEssayWaterFall();
+AiNotice:
+  type: Claude
 ```
