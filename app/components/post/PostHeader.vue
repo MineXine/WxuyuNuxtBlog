@@ -57,60 +57,63 @@ const {
 <div class="post-header" :class="{ 'has-cover': image }">
 	<!-- 渐变横幅：左上类型/分类胶囊 → 标题 → 元信息胶囊 -->
 	<div class="post-header-content">
-		<div class="post-badges">
-			<span v-if="typeLabel" class="post-badge">{{ typeLabel }}</span>
-			<span v-if="categoryLabel" class="post-badge">
-				<Icon :name="categoryIcon" />
-				{{ categoryLabel }}
-			</span>
-		</div>
-
-		<div class="post-header-main">
-			<h1 class="post-title" :class="getPostTypeClassName(type)">
-				{{ title }}
-			</h1>
-			<p v-if="subtitle" class="post-subtitle">
-				{{ subtitle }}
-			</p>
-		</div>
-
-		<!-- 封面缩略图 -->
-		<Pic v-if="image" class="post-cover" :src="image" :alt="title" :filter="coverFilter" />
-
-		<div class="post-nav">
-			<div class="post-info">
-				<UtilDate
-					v-if="date"
-					v-tip
-					class="post-chip"
-					:tip-transform="d => `创建于${d}`"
-					:date
-					icon="ph:pencil-simple-line-bold"
-				/>
-
-				<UtilDate
-					v-if="updated && isTimeDiffSignificant(date, updated, 1)"
-					v-tip
-					class="post-chip"
-					:tip-transform="d => `修改于${d}`"
-					:date="updated"
-					icon="ph:clock-counter-clockwise-bold"
-				/>
-
-				<span class="post-chip">
-					<Icon name="ph:paragraph-bold" />
-					{{ formatNumber(readingTime?.words) }} 字
+		<!-- 左列：信息栏（类型/分类 → 标题 → 副标题 → 元信息 + 分享） -->
+		<div class="post-header-info">
+			<div class="post-badges">
+				<span v-if="typeLabel" class="post-badge">{{ typeLabel }}</span>
+				<span v-if="categoryLabel" class="post-badge">
+					<Icon :name="categoryIcon" />
+					{{ categoryLabel }}
 				</span>
-
-				<!-- AI 辅助创作提示（胶囊化） -->
-				<PostAiNotice v-if="aiNotice" class="post-chip-ai" :ai-notice="aiNotice" />
 			</div>
 
-			<button type="button" class="post-share" @click="openShare()">
-				<Icon name="ph:share-bold" />
-				分享文章
-			</button>
+			<div class="post-header-main">
+				<h1 class="post-title" :class="getPostTypeClassName(type)">
+					{{ title }}
+				</h1>
+				<p v-if="subtitle" class="post-subtitle">
+					{{ subtitle }}
+				</p>
+			</div>
+
+			<div class="post-nav">
+				<div class="post-info">
+					<UtilDate
+						v-if="date"
+						v-tip
+						class="post-chip"
+						:tip-transform="d => `创建于${d}`"
+						:date
+						icon="ph:pencil-simple-line-bold"
+					/>
+
+					<UtilDate
+						v-if="updated && isTimeDiffSignificant(date, updated, 1)"
+						v-tip
+						class="post-chip"
+						:tip-transform="d => `修改于${d}`"
+						:date="updated"
+						icon="ph:clock-counter-clockwise-bold"
+					/>
+
+					<span class="post-chip">
+						<Icon name="ph:paragraph-bold" />
+						{{ formatNumber(readingTime?.words) }} 字
+					</span>
+
+					<!-- AI 辅助创作提示（胶囊化） -->
+					<PostAiNotice v-if="aiNotice" class="post-chip-ai" :ai-notice="aiNotice" />
+				</div>
+
+				<button type="button" class="post-share" @click="openShare()">
+					<Icon name="ph:share-bold" />
+					分享文章
+				</button>
+			</div>
 		</div>
+
+		<!-- 右列：文章配图 -->
+		<Pic v-if="image" class="post-cover" :src="image" :alt="title" :filter="coverFilter" />
 	</div>
 </div>
 </template>
@@ -146,18 +149,27 @@ const {
 	}
 }
 
+/* 左右两列：左信息栏可伸缩，右图片固定栏宽 */
 .post-header-content {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
-	gap: 0.55rem 1.1rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+	align-items: center;
+	gap: 1.1rem;
 	position: relative;
 }
 
-/* 左上类型 / 分类胶囊 */
+/* 左列：纵向排布所有文字信息 */
+.post-header-info {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	min-width: 0;
+}
+
+/* 类型 / 分类胶囊 */
 .post-badges {
 	display: flex;
 	flex-wrap: wrap;
-	grid-column: 1 / -1;
 	gap: 0.4rem;
 }
 
@@ -178,7 +190,6 @@ const {
 .post-header-main {
 	display: flex;
 	flex-direction: column;
-	grid-column: 1;
 	gap: 0.3rem;
 	min-width: 0;
 }
@@ -200,17 +211,15 @@ const {
 	color: rgb(255 255 255 / 82%);
 }
 
-/* 右侧封面缩略图 */
+/* 右列：文章配图 */
 .post-cover {
-	grid-column: 2;
-	grid-row: 2 / span 2;
 	align-self: center;
 	overflow: hidden;
-	width: 11rem;
-	aspect-ratio: 16 / 9;
-	border: 1px solid rgb(255 255 255 / 30%);
-	border-radius: 0.6rem;
-	box-shadow: 0 6px 18px -8px rgb(0 0 0 / 35%);
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	border: 1px solid rgb(255 255 255 / 32%);
+	border-radius: 0.7rem;
+	box-shadow: 0 8px 22px -10px rgb(0 0 0 / 40%);
 	background: rgb(255 255 255 / 10%);
 
 	> :deep(img) {
@@ -223,11 +232,11 @@ const {
 /* 元信息行 */
 .post-nav {
 	display: flex;
-	grid-column: 1;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.6rem;
-	margin-top: 0.15rem;
+	margin-top: 0.1rem;
 }
 
 .post-info {
@@ -295,27 +304,20 @@ const {
 	}
 }
 
-/* 没封面时：内容与元信息占满整行 */
-.post-header:not(.has-cover) {
-	.post-header-main,
-	.post-nav {
-		grid-column: 1 / -1;
-	}
+/* 没封面时退化成单列 */
+.post-header:not(.has-cover) .post-header-content {
+	grid-template-columns: minmax(0, 1fr);
 }
 
 @media (max-width: $breakpoint-mobile) {
-	/* 移动端改单列堆叠：徽标 → 标题 → 封面 → 元信息 → AI 提示 */
+	/* 移动端单列：信息栏在上，图片在下 */
 	.post-header-content {
 		grid-template-columns: minmax(0, 1fr);
-		gap: 0.5rem;
+		gap: 0.7rem;
 	}
 
-	.post-badges,
-	.post-header-main,
-	.post-cover,
-	.post-nav {
-		grid-column: 1;
-		grid-row: auto;
+	.post-header-info {
+		gap: 0.45rem;
 	}
 
 	.post-title {
@@ -324,7 +326,7 @@ const {
 
 	.post-cover {
 		width: 100%;
-		aspect-ratio: 16 / 7;
+		aspect-ratio: 16 / 9;
 	}
 
 	.post-nav {
