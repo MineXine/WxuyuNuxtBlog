@@ -34,6 +34,8 @@ const aiNotice = computed(() => {
 const categoryLabel = computed(() => props.categories?.[0])
 const categoryIcon = computed(() => getCategoryIcon(categoryLabel.value))
 const subtitle = computed(() => props.subtitle || props.meta?.subtitle)
+/** 文章类型中文名（技术 / 故事 / 模型…） */
+const typeLabel = computed(() => getArticleTypeLabel(props.type))
 const articleUrl = computed(() => new URL(props.path!, appConfig.url).href)
 
 const modalStore = useModalStore()
@@ -53,28 +55,34 @@ const {
 
 <template>
 <div class="post-header" :class="{ 'has-cover': image }">
+	<!-- 渐变横幅：左上类型/分类胶囊 → 标题 → 元信息胶囊 -->
 	<div class="post-header-content">
+		<div class="post-badges">
+			<span v-if="typeLabel" class="post-badge">{{ typeLabel }}</span>
+			<span v-if="categoryLabel" class="post-badge">
+				<Icon :name="categoryIcon" />
+				{{ categoryLabel }}
+			</span>
+		</div>
+
 		<div class="post-header-main">
 			<h1 class="post-title" :class="getPostTypeClassName(type)">
 				{{ title }}
 			</h1>
-
 			<p v-if="subtitle" class="post-subtitle">
 				{{ subtitle }}
 			</p>
 		</div>
 
-		<!-- 封面缩略图：只在有图时占位 -->
+		<!-- 封面缩略图 -->
 		<Pic v-if="image" class="post-cover" :src="image" :alt="title" :filter="coverFilter" />
-
-		<!-- AI 辅助创作提示（配了 AiNotice.type 才出现） -->
-		<PostAiNotice class="post-ai-notice" :ai-notice="aiNotice" />
 
 		<div class="post-nav">
 			<div class="post-info">
 				<UtilDate
 					v-if="date"
 					v-tip
+					class="post-chip"
 					:tip-transform="d => `创建于${d}`"
 					:date
 					icon="ph:pencil-simple-line-bold"
@@ -83,100 +91,127 @@ const {
 				<UtilDate
 					v-if="updated && isTimeDiffSignificant(date, updated, 1)"
 					v-tip
+					class="post-chip"
 					:tip-transform="d => `修改于${d}`"
 					:date="updated"
 					icon="ph:clock-counter-clockwise-bold"
 				/>
 
-				<span v-if="categoryLabel">
-					<Icon :name="categoryIcon" />
-					{{ categoryLabel }}
-				</span>
-
-				<span>
+				<span class="post-chip">
 					<Icon name="ph:paragraph-bold" />
 					{{ formatNumber(readingTime?.words) }} 字
 				</span>
+
+				<!-- AI 辅助创作提示（胶囊化） -->
+				<PostAiNotice v-if="aiNotice" class="post-chip-ai" :ai-notice="aiNotice" />
 			</div>
 
-			<div class="operations">
-				<ZButton
-					icon="ph:share-bold"
-					@click="openShare()"
-				>
-					分享文章
-				</ZButton>
-			</div>
+			<button type="button" class="post-share" @click="openShare()">
+				<Icon name="ph:share-bold" />
+				分享文章
+			</button>
 		</div>
 	</div>
 </div>
 </template>
 
 <style lang="scss" scoped>
+/* 渐变横幅：主题色由深到亮 + 右上角光晕 */
 .post-header {
+	position: relative;
 	overflow: hidden;
 	margin: 0.5rem;
+	padding: 1.15rem 1.3rem;
 	border-radius: 1rem;
-	box-shadow: var(--shadow-elevation-2);
-	background-color: var(--c-bg-2);
-	color: var(--c-text);
+	box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--c-primary) 70%, transparent);
+	background:
+		radial-gradient(circle at 88% 18%, rgb(255 255 255 / 20%), transparent 52%),
+		linear-gradient(
+			122deg,
+			color-mix(in srgb, var(--c-primary) 62%, #1F2430) 0%,
+			var(--c-primary) 52%,
+			color-mix(in srgb, var(--c-primary) 68%, #FFF) 100%
+		);
+	color: #FFF;
 	transition: box-shadow 0.2s ease;
 
 	@media (max-width: $breakpoint-mobile) {
 		margin: 0;
+		padding: 1rem 1rem 0.9rem;
 		border-radius: 0;
 	}
 
 	&:hover {
-		box-shadow: var(--shadow-elevation-3, var(--shadow-elevation-2));
+		box-shadow: 0 14px 34px -16px color-mix(in srgb, var(--c-primary) 75%, transparent);
 	}
 }
 
 .post-header-content {
 	display: grid;
-
-	/* 左内容 / 右封面；无封面时内容自动只占一列 */
 	grid-template-columns: minmax(0, 1fr) auto;
-	gap: 0.7rem 1.1rem;
-	padding: 1rem 1.15rem;
+	gap: 0.55rem 1.1rem;
+	position: relative;
+}
+
+/* 左上类型 / 分类胶囊 */
+.post-badges {
+	display: flex;
+	flex-wrap: wrap;
+	grid-column: 1 / -1;
+	gap: 0.4rem;
+}
+
+.post-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25em;
+	padding: 0.18em 0.6em;
+	border: 1px solid rgb(255 255 255 / 24%);
+	border-radius: 999px;
+	background: rgb(255 255 255 / 16%);
+	backdrop-filter: blur(4px);
+	font-size: 0.72rem;
+	line-height: 1.5;
+	color: #FFF;
 }
 
 .post-header-main {
 	display: flex;
 	flex-direction: column;
-
-	/* 标题占满整行，不被封面挤窄 */
-	grid-column: 1 / -1;
-	gap: 0.35rem;
+	grid-column: 1;
+	gap: 0.3rem;
 	min-width: 0;
 }
 
 .post-title {
 	margin: 0;
-	font-size: 1.55rem;
-	font-weight: 700;
-	line-height: 1.3;
-	color: var(--c-text);
+	font-size: 1.6rem;
+	font-weight: 800;
+	line-height: 1.32;
+	text-shadow: 0 1px 14px rgb(0 0 0 / 18%);
+	color: #FFF;
 }
 
 .post-subtitle {
 	max-width: 100%;
 	margin: 0;
-	font-size: 0.95rem;
+	font-size: 0.92rem;
 	line-height: 1.45;
-	color: var(--c-text-2);
+	color: rgb(255 255 255 / 82%);
 }
 
-/* 封面：右侧缩略图，不再整行铺满 */
+/* 右侧封面缩略图 */
 .post-cover {
 	grid-column: 2;
 	grid-row: 2 / span 2;
-	align-self: start;
+	align-self: center;
 	overflow: hidden;
-	width: 9rem;
-	aspect-ratio: 16 / 10;
+	width: 11rem;
+	aspect-ratio: 16 / 9;
+	border: 1px solid rgb(255 255 255 / 30%);
 	border-radius: 0.6rem;
-	background: var(--c-bg-1);
+	box-shadow: 0 6px 18px -8px rgb(0 0 0 / 35%);
+	background: rgb(255 255 255 / 10%);
 
 	> :deep(img) {
 		width: 100%;
@@ -185,67 +220,129 @@ const {
 	}
 }
 
-.post-ai-notice {
-	grid-column: 1;
-}
-
+/* 元信息行 */
 .post-nav {
 	display: flex;
 	grid-column: 1;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.75rem;
-	font-size: 0.82rem;
-	color: var(--c-text-1);
-}
-
-/* 没封面时，提示条与元信息占满整行 */
-.post-header:not(.has-cover) {
-	.post-ai-notice,
-	.post-nav {
-		grid-column: 1 / -1;
-	}
-}
-
-.operations {
-	flex-shrink: 0;
-	opacity: 1;
+	gap: 0.6rem;
+	margin-top: 0.15rem;
 }
 
 .post-info {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.4rem 0.9rem;
+	gap: 0.4rem;
+	min-width: 0;
 }
 
-.post-info span,
-.post-info :deep(.icon) {
+/* 半透明胶囊：日期 / 字数 / AI 提示 */
+.post-chip,
+.post-info :deep(.post-chip) {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.25rem;
+	gap: 0.3em;
+	padding: 0.22em 0.62em;
+	border: 1px solid rgb(255 255 255 / 22%);
+	border-radius: 999px;
+	background: rgb(255 255 255 / 15%);
+	backdrop-filter: blur(4px);
+	font-size: 0.75rem;
+	line-height: 1.5;
+	color: #FFF;
 }
 
-/* 移动端：封面再缩一档，标题字号下调 */
+/* AI 提示条在横幅里改用白系 */
+.post-chip-ai {
+	display: inline-flex;
+	min-width: 0;
+
+	:deep(.ai-notice) {
+		padding: 0.22em 0.62em;
+		border-color: rgb(255 255 255 / 22%);
+		border-radius: 999px;
+		background: rgb(255 255 255 / 15%);
+		backdrop-filter: blur(4px);
+		font-size: 0.75rem;
+		color: #FFF;
+	}
+
+	:deep(.ai-notice-icon),
+	:deep(.ai-notice-name) {
+		color: #FFF;
+	}
+}
+
+.post-share {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 0.3em;
+	padding: 0.25em 0.8em;
+	border: 1px solid rgb(255 255 255 / 30%);
+	border-radius: 999px;
+	background: rgb(255 255 255 / 20%);
+	backdrop-filter: blur(4px);
+	font-size: 0.76rem;
+	color: #FFF;
+	transition: background-color 0.18s ease;
+	cursor: pointer;
+
+	&:hover {
+		background: rgb(255 255 255 / 32%);
+	}
+}
+
+/* 没封面时：内容与元信息占满整行 */
+.post-header:not(.has-cover) {
+	.post-header-main,
+	.post-nav {
+		grid-column: 1 / -1;
+	}
+}
+
 @media (max-width: $breakpoint-mobile) {
+	/* 移动端改单列堆叠：徽标 → 标题 → 封面 → 元信息 → AI 提示 */
 	.post-header-content {
-		grid-template-columns: minmax(0, 1fr) 4.6rem;
-		gap: 0.55rem 0.7rem;
-		padding: 0.85rem 0.9rem;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.5rem;
+	}
+
+	.post-badges,
+	.post-header-main,
+	.post-cover,
+	.post-nav {
+		grid-column: 1;
+		grid-row: auto;
 	}
 
 	.post-title {
-		font-size: 1.3rem;
+		font-size: 1.34rem;
 	}
 
 	.post-cover {
-		width: 4.6rem;
+		width: 100%;
+		aspect-ratio: 16 / 7;
 	}
 
 	.post-nav {
 		flex-wrap: wrap;
-		gap: 0.5rem;
-		font-size: 0.76rem;
+	}
+
+	.post-chip,
+	.post-chip-ai :deep(.ai-notice) {
+		font-size: 0.7rem;
+	}
+
+	/* AI 提示整行显示，圆角不再是胶囊 */
+	.post-chip-ai {
+		width: 100%;
+
+		:deep(.ai-notice) {
+			border-radius: 10px;
+		}
 	}
 }
 </style>
