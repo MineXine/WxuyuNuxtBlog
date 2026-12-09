@@ -123,20 +123,13 @@ const {
 .post-header {
 	position: relative;
 	overflow: hidden;
-	margin: 0.5rem;
-	padding: 1.15rem 1.3rem;
+	margin: 1rem 0.5rem;
+	padding: 0.8rem;
+	border: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent);
 	border-radius: 1rem;
-	box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--c-primary) 70%, transparent);
-	background:
-		radial-gradient(circle at 88% 18%, rgb(255 255 255 / 20%), transparent 52%),
-		linear-gradient(
-			122deg,
-			color-mix(in srgb, var(--c-primary) 62%, #1F2430) 0%,
-			var(--c-primary) 52%,
-			color-mix(in srgb, var(--c-primary) 68%, #FFF) 100%
-		);
-	color: #FFF;
-	transition: box-shadow 0.2s ease;
+	color: var(--c-text, #1b2330);
+	background: var(--c-bg-1);
+	transition: border-color 0.2s ease;
 
 	@media (max-width: $breakpoint-mobile) {
 		margin: 0;
@@ -145,7 +138,7 @@ const {
 	}
 
 	&:hover {
-		box-shadow: 0 14px 34px -16px color-mix(in srgb, var(--c-primary) 75%, transparent);
+		border-color: color-mix(in srgb, var(--c-primary) 32%, transparent);
 	}
 }
 
@@ -178,13 +171,12 @@ const {
 	align-items: center;
 	gap: 0.25em;
 	padding: 0.18em 0.6em;
-	border: 1px solid rgb(255 255 255 / 24%);
+	border: 1px solid color-mix(in srgb, var(--c-primary) 22%, transparent);
 	border-radius: 999px;
-	background: rgb(255 255 255 / 16%);
-	backdrop-filter: blur(4px);
+	background: color-mix(in srgb, var(--c-primary) 11%, transparent);
 	font-size: 0.72rem;
 	line-height: 1.5;
-	color: #FFF;
+	color: var(--c-primary);
 }
 
 .post-header-main {
@@ -199,8 +191,7 @@ const {
 	font-size: 1.6rem;
 	font-weight: 800;
 	line-height: 1.32;
-	text-shadow: 0 1px 14px rgb(0 0 0 / 18%);
-	color: #FFF;
+	color: var(--c-text);
 }
 
 .post-subtitle {
@@ -208,7 +199,7 @@ const {
 	margin: 0;
 	font-size: 0.92rem;
 	line-height: 1.45;
-	color: rgb(255 255 255 / 82%);
+	color: var(--c-text-2);
 }
 
 /* 右列：文章配图 */
@@ -216,11 +207,10 @@ const {
 	align-self: center;
 	overflow: hidden;
 	width: 100%;
-	aspect-ratio: 16 / 10;
-	border: 1px solid rgb(255 255 255 / 32%);
+	aspect-ratio: 19 / 10;
+	border: 1px solid color-mix(in srgb, var(--c-text) 9%, transparent);
 	border-radius: 0.7rem;
-	box-shadow: 0 8px 22px -10px rgb(0 0 0 / 40%);
-	background: rgb(255 255 255 / 10%);
+	background: color-mix(in srgb, var(--c-text) 4%, transparent);
 
 	> :deep(img) {
 		width: 100%;
@@ -254,13 +244,12 @@ const {
 	align-items: center;
 	gap: 0.3em;
 	padding: 0.22em 0.62em;
-	border: 1px solid rgb(255 255 255 / 22%);
+	border: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent);
 	border-radius: 999px;
-	background: rgb(255 255 255 / 15%);
-	backdrop-filter: blur(4px);
+	background: color-mix(in srgb, var(--c-text) 5%, transparent);
 	font-size: 0.75rem;
 	line-height: 1.5;
-	color: #FFF;
+	color: var(--c-text-2);
 }
 
 /* AI 提示条在横幅里改用白系 */
@@ -270,17 +259,16 @@ const {
 
 	:deep(.ai-notice) {
 		padding: 0.22em 0.62em;
-		border-color: rgb(255 255 255 / 22%);
+		border-color: color-mix(in srgb, var(--c-text) 10%, transparent);
 		border-radius: 999px;
-		background: rgb(255 255 255 / 15%);
-		backdrop-filter: blur(4px);
+		background: color-mix(in srgb, var(--c-text) 5%, transparent);
 		font-size: 0.75rem;
-		color: #FFF;
+		color: var(--c-text-2);
 	}
 
 	:deep(.ai-notice-icon),
 	:deep(.ai-notice-name) {
-		color: #FFF;
+		color: var(--c-text-2);
 	}
 }
 
@@ -290,17 +278,16 @@ const {
 	align-items: center;
 	gap: 0.3em;
 	padding: 0.25em 0.8em;
-	border: 1px solid rgb(255 255 255 / 30%);
+	border: 1px solid color-mix(in srgb, var(--c-primary) 35%, transparent);
 	border-radius: 999px;
-	background: rgb(255 255 255 / 20%);
-	backdrop-filter: blur(4px);
+	background: color-mix(in srgb, var(--c-primary) 8%, transparent);
 	font-size: 0.76rem;
-	color: #FFF;
+	color: var(--c-primary);
 	transition: background-color 0.18s ease;
 	cursor: pointer;
 
 	&:hover {
-		background: rgb(255 255 255 / 32%);
+		background: color-mix(in srgb, var(--c-primary) 16%, transparent);
 	}
 }
 
@@ -310,13 +297,19 @@ const {
 }
 
 @media (max-width: $breakpoint-mobile) {
-	/* 移动端单列：信息栏在上，图片在下 */
+	/* 移动端单列：图片在最上方，信息栏紧随其后 */
 	.post-header-content {
-		grid-template-columns: minmax(0, 1fr);
+		display: flex;
+		flex-direction: column;
 		gap: 0.7rem;
 	}
 
+	.post-cover {
+		order: -1;
+	}
+
 	.post-header-info {
+		order: 1;
 		gap: 0.45rem;
 	}
 
