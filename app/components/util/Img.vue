@@ -10,6 +10,14 @@ export interface UtilImgProps {
 	densities?: string
 	mirror?: ImgService
 	filter?: string
+	/** 响应式宽度提示：让 image 模块按组件里的显示尺寸下发 */
+	sizes?: string
+	/** 首屏关键图：eager + fetchpriority=high + preload，避免 LCP 卡在加载延迟上 */
+	priority?: boolean
+	/** 手动指定加载策略（priority 为 true 时强制 eager） */
+	loading?: 'lazy' | 'eager'
+	/** 解码策略，默认 async（priority 用 sync 以尽快参与渲染） */
+	decoding?: 'sync' | 'async' | 'auto'
 }
 
 const props = withDefaults(defineProps<UtilImgProps>(), {
@@ -31,7 +39,11 @@ const src = computed(() => {
 <template>
 <component
 	:is="ImageComponent"
-	:src :alt :width :height :densities
+	:src :alt :width :height :densities :sizes
+	:loading="priority ? 'eager' : loading"
+	:preload="priority || undefined"
+	:fetchpriority="priority ? 'high' : undefined"
+	:decoding="decoding ?? (priority ? 'sync' : 'async')"
 	:style="{ filter }"
 	:referrerpolicy="mirror ? 'no-referrer' : undefined"
 />

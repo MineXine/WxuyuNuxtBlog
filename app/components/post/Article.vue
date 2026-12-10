@@ -14,7 +14,17 @@ const categoryIcon = computed(() => getCategoryIcon(categoryLabel.value))
 
 <template>
 <UtilLink class="article-card card upraise">
-	<NuxtImg v-if="image" class="article-cover" :src="image" :alt="title" />
+	<NuxtImg
+		v-if="image"
+		class="article-cover"
+		:src="image"
+		:alt="title"
+		width="600"
+		height="250"
+		sizes="(max-width: 768px) 100vw, 320px"
+		loading="lazy"
+		decoding="async"
+	/>
 	<article>
 		<h2 class="article-title text-creative">
 			{{ title }}
