@@ -264,7 +264,10 @@ ${packageJson.homepage}
 		format: ['avif', 'webp'],
 		// Neylify 下 netlify 处理器无法显示站外图片，ipx 处理器无法显示站内图片，需彻底禁用
 		// https://github.com/nuxt/image/issues/1353
-		provider: NETLIFY ? 'none' : undefined,
+		// 静态托管（Vercel / EdgeOne 等）没有 Node 运行时：
+		// Vercel 的 /_vercel/image 对本项目只是透传原图（其它宽度一律 400），构建期还会 404，
+		// 统一改成构建期预生成的 ipxStatic —— 产物自带各档尺寸，不依赖运行时、无平台差异
+		provider: NETLIFY ? 'none' : (process.env.NODE_ENV === 'production' ? 'ipxStatic' : 'ipx'),
 	},
 
 	linkChecker: {
