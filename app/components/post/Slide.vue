@@ -47,7 +47,7 @@ useEventListener(carouselEl, 'wheel', (e) => {
 				:title="article.description"
 				:to="article.path"
 			>
-				<!-- 第一张是首屏 LCP：eager + 高优先级 + preload；width/height 预留空间，sizes 按显示尺寸下发 -->
+				<!-- 第一张是首屏 LCP：eager + 高优先级；width/height 预留空间，sizes 按显示尺寸下发 -->
 				<NuxtImg
 					class="cover"
 					:src="article.image"
@@ -56,7 +56,6 @@ useEventListener(carouselEl, 'wheel', (e) => {
 					height="271"
 					sizes="(max-width: 480px) 200px, 300px"
 					:loading="index === 0 ? 'eager' : 'lazy'"
-					:preload="index === 0"
 					:fetchpriority="index === 0 ? 'high' : 'auto'"
 					decoding="async"
 				/>
