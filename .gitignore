@@ -49,3 +49,5 @@ temp/
 tmp/
 shots/
 data/
+!public/data/
+!public/data/**
