@@ -137,7 +137,15 @@ const stats = computed(() => ({
 			class="novel-item"
 		>
 			<div class="novel-cover" :class="{ 'has-image': !!novel.cover }">
-				<img v-if="novel.cover" :src="novel.cover" :alt="novel.name" loading="lazy">
+				<img
+					v-if="novel.cover"
+					:src="novel.cover"
+					:alt="novel.name"
+					width="144"
+					height="192"
+					loading="lazy"
+					decoding="async"
+				>
 				<span v-else class="novel-cover-fallback">{{ novel.name.slice(0, 1) }}</span>
 			</div>
 

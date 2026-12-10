@@ -113,7 +113,17 @@ const {
 		</div>
 
 		<!-- 右列：文章配图 -->
-		<Pic v-if="image" class="post-cover" :src="image" :alt="title" :filter="coverFilter" />
+		<Pic
+			v-if="image"
+			class="post-cover"
+			:src="image"
+			:alt="title"
+			:filter="coverFilter"
+			:width="512"
+			:height="270"
+			sizes="(max-width: 768px) 100vw, 256px"
+			priority
+		/>
 	</div>
 </div>
 </template>
