@@ -1,4 +1,5 @@
 import { resolve } from 'node:path'
+import type { NitroConfig } from 'nitropack'
 import { arch, env, version as nodeVersion, platform } from 'node:process'
 import { pathToFileURL } from 'node:url'
 import { name as ciName, CLOUDFLARE_PAGES, GITHUB_ACTIONS, NETLIFY } from 'ci-info'
@@ -72,7 +73,6 @@ export default defineNuxtConfig({
 	experimental: {
 		extractAsyncDataHandlers: true,
 		typescriptPlugin: true,
-		NuxtTime: false,
 	},
 
 	features: {
@@ -91,21 +91,21 @@ export default defineNuxtConfig({
 
 	// @keep-sorted
 	routeRules: {
-		...mapValues(redirectList, to => ({ redirect: { to, statusCode: 308 as const } })),
-		'/api/recent-comments': { swr: 60, headers: { 'Content-Type': 'application/json' } },
+		...Object.entries(redirectList)
+			.reduce<NitroConfig['routeRules']>((acc, [from, to]) => {
+				acc![from] = { redirect: { to, statusCode: 308 } }
+				return acc
+			}, {}),
 		'/api/stats': { prerender: true, headers: { 'Content-Type': 'application/json' } },
 		'/atom.xml': { prerender: true, headers: { 'Content-Type': 'application/xml' } },
 		'/favicon.ico': { redirect: { to: blogConfig.favicon } },
+		'/zhilu.opml': { prerender: true, headers: { 'Content-Type': 'application/xml' } },
 		// 模型资源与运行时：内容不可变，给足长期缓存（二进制骨架 + 贴图动辄 1~2MB）
 		'/models/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
 		'/vendor/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
 		// 模型库：列表与每篇模型文章都走静态生成（SSG）
 		'/spine': { prerender: true },
 		'/spine/**': { prerender: true },
-		// 文档：列表与文档详情同样静态生成
-		'/wiki': { prerender: true },
-		'/wiki/**': { prerender: true },
-		'/zhilu.opml': { prerender: true, headers: { 'Content-Type': 'application/xml' } },
 	},
 
 	runtimeConfig: {
@@ -231,27 +231,12 @@ ${packageJson.homepage}
 		'content:file:afterParse': (ctx) => {
 			const { permalink, path } = ctx.content as Record<string, string | undefined>
 			// 优先使用自定义链接（permalink/abbrlink），其次隐藏基于文件路由的 URL 中的 /posts 前缀
-			if (permalink) {
+			if (permalink)
 				ctx.content.path = permalink
-				return
-			}
-			if (blogConfig.article.hidePostPrefix && path?.startsWith('/posts/'))
+			else if (blogConfig.article.hidePostPrefix && path?.startsWith('/posts/'))
 				ctx.content.path = path.slice('/posts'.length)
-
-			// 小说正文：默认 path 会把中文目录名 slug 化成 /novel///03，
-			// 这里用 file.id（相对 content 的路径）重建，保留「卷名/章节名」原文。
-			// 全程 try/catch —— 这个钩子对每个文件都执行，抛错会中断整个 content 索引，
-			// 在构建期表现为与小说无关的页面（包括首页）一起 500。
-			try {
-				const id = String((ctx.file as { id?: string } | undefined)?.id ?? '').replace(LEADING_SLASH_RE, '')
-				if (id.startsWith('novel/'))
-					ctx.content.path = `/${id.replace(MD_EXT_RE, '')}`
-			}
-			catch (error) {
-				console.warn('[novel] 重建 path 失败，已跳过：', String(error).slice(0, 120))
-			}
 		},
-  },
+	},
 
 	icon: {
 		customCollections: [
