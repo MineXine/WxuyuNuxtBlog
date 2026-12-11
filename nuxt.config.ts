@@ -22,8 +22,6 @@ const MD_EXT_RE = /\.mdx?$/
 
 // 此处配置无需修改
 export default defineNuxtConfig({
-	// 构建目录：默认 .nuxt，可用 NUXT_BUILD_DIR 指定（本地验证构建时避免复用旧缓存）
-	buildDir: process.env.NUXT_BUILD_DIR || '.nuxt',
 	app: {
 		head: {
 			meta: [
@@ -235,6 +233,23 @@ ${packageJson.homepage}
 				ctx.content.path = permalink
 			else if (blogConfig.article.hidePostPrefix && path?.startsWith('/posts/'))
 				ctx.content.path = path.slice('/posts'.length)
+
+			// 小说正文：默认 path 会把中文目录名 slug 化成 /novel///01，
+			// 导致不同章节撞成同一个路径、wiki 条目查不到（prerender 时 404）。
+			// 这里按文件路径重建，保留「卷名 / 章节名」原文。
+			// file.id 在不同环境形态不一（novel/x.md / content/novel/x.md / 绝对路径），三种都兜住。
+			try {
+				const file = ctx.file as { id?: string, path?: string } | undefined
+				const raw = String(file?.id ?? file?.path ?? '').split('\\').join('/')
+				const marker = '/content/novel/'
+				const at = raw.indexOf(marker)
+				const rel = at >= 0 ? raw.slice(at + '/content/'.length) : raw.replace(LEADING_SLASH_RE, '')
+				if (rel.startsWith('novel/'))
+					ctx.content.path = `/${rel.replace(MD_EXT_RE, '')}`
+			}
+			catch (error) {
+				console.warn('[novel] 重建 path 失败，已跳过：', String(error).slice(0, 120))
+			}
 		},
 	},
 
