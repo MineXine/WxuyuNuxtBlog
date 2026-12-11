@@ -13,19 +13,20 @@ const route = useRoute()
 const layoutStore = useLayoutStore()
 layoutStore.setAside(['toc', 'blog-presence'])
 
-/** 内容路径（解码后）—— route.path 对中文 / 空格保留 %xx 编码，库里存的是原文 */
-const contentPath = computed(() => {
-	try {
-		return decodeURI(route.path)
-	}
-	catch {
-		return route.path
-	}
-})
-
 const { data: post } = await useAsyncData(
-	contentPath,
-	() => queryCollection('content').path(contentPath.value).first(),
+	// key 必须保持字符串（route.path）：换成 ref 后构建期行为不稳定
+	route.path,
+	() => {
+		// 库里存的是中文原文，route.path 保留 %xx 编码，查之前解一下
+		let path = route.path
+		try {
+			path = decodeURI(route.path)
+		}
+		catch {
+			// 编码不合法就用原值
+		}
+		return queryCollection('content').path(path).first()
+	},
 )
 
 const contentStore = useContentStore()
