@@ -77,6 +77,17 @@ export default defineNuxtConfig({
 		inlineStyles: false,
 	},
 
+	hooks: {
+		// 诊断：SSR / prerender 渲染出错时打印堆栈。
+		// nitro.hooks.error 对 prerender 的 500 不触发，所以这里再挂一层
+		'app:error'(error) {
+			console.error('[app:error]', String((error as Error)?.stack ?? error).slice(0, 900))
+		},
+		'vue:error'(error) {
+			console.error('[vue:error]', String((error as Error)?.stack ?? error).slice(0, 900))
+		},
+	},
+
 	nitro: {
 		hooks: {
 			// 诊断：prerender 期间页面 500 时把真实堆栈打出来
