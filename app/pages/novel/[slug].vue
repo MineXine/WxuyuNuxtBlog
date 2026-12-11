@@ -34,7 +34,7 @@ const { data: tree } = await useAsyncData(
 const novel = computed(() => tree.value?.novels.find(item => item.slug === slug.value) ?? null)
 
 if (!novel.value && !tree.value?.error)
-	throw createError({ statusCode: 404, statusMessage: '没有这部小说', fatal: true })
+	throw createError({ statusCode: 404, statusMessage: '没有这部小说' })
 
 useSeoMeta({
 	title: () => `${novel.value?.name ?? '小说'} — ${appConfig.title}`,
