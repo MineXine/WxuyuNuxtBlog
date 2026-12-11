@@ -230,14 +230,21 @@ ${packageJson.homepage}
 			const { permalink, path } = ctx.content as Record<string, string | undefined>
 			// 小说正文：默认的 path 会把中文目录名 slug 化成 /novel///03 这种，
 			// 这里按真实文件路径重建，保留「卷名 / 章节名」原文
-			const filePath = String((ctx.file as { path?: string } | undefined)?.path ?? '').replace(BACKSLASH_RE, '/')
-			const novelIndex = filePath.indexOf('/content/novel/')
-			if (novelIndex >= 0) {
-				const relativePath = filePath.slice(novelIndex + '/content/'.length).replace(MD_EXT_RE, '')
-				ctx.content.path = `/${relativePath}`
-				// 小说正文归到「小说」分类，阅读页不显示「未分类」
-				ctx.content.categories = ['小说']
-				return
+			// 小说正文的 path 处理放在 try 里：钩子一旦抛错会中断整个 content 索引，
+			// 构建期表现为与小说无关的页面（包括首页）一起 500
+			try {
+				const filePath = String((ctx.file as { path?: string } | undefined)?.path ?? '').replace(BACKSLASH_RE, '/')
+				const novelIndex = filePath.indexOf('/content/novel/')
+				if (novelIndex >= 0) {
+					const relativePath = filePath.slice(novelIndex + '/content/'.length).replace(MD_EXT_RE, '')
+					ctx.content.path = `/${relativePath}`
+					// 小说正文归到「小说」分类，阅读页不显示「未分类」
+					ctx.content.categories = ['小说']
+					return
+				}
+			}
+			catch (error) {
+				console.warn('[novel] 重建 path 失败，已跳过：', String(error).slice(0, 120))
 			}
 			// 优先使用自定义链接（permalink/abbrlink），其次隐藏基于文件路由的 URL 中的 /posts 前缀
 			if (permalink)
