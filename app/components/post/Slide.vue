@@ -53,7 +53,6 @@ useEventListener(carouselEl, 'wheel', (e) => {
 					:src="article.image"
 					:alt="compConf.showTitle ? '' : article.title"
 					width="480"
-					height="271"
 					sizes="(max-width: 480px) 200px, 300px"
 					:loading="index === 0 ? 'eager' : 'lazy'"
 					:fetchpriority="index === 0 ? 'high' : 'auto'"

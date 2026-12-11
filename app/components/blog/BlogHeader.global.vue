@@ -18,7 +18,6 @@ const appConfig = useAppConfig()
 			:class="{ circle: appConfig.header.showTitle }"
 			:alt="appConfig.title"
 			width="96"
-			height="96"
 			sizes="48px"
 			loading="eager"
 			fetchpriority="high"

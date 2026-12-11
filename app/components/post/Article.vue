@@ -20,7 +20,6 @@ const categoryIcon = computed(() => getCategoryIcon(categoryLabel.value))
 		:src="image"
 		:alt="title"
 		width="600"
-		height="250"
 		sizes="(max-width: 768px) 100vw, 320px"
 		loading="lazy"
 		decoding="async"

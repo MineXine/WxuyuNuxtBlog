@@ -120,7 +120,6 @@ const {
 			:alt="title"
 			:filter="coverFilter"
 			:width="512"
-			:height="270"
 			sizes="(max-width: 768px) 100vw, 256px"
 			priority
 		/>
