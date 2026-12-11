@@ -78,6 +78,13 @@ export default defineNuxtConfig({
 	},
 
 	nitro: {
+		hooks: {
+			// 诊断：prerender 期间页面 500 时把真实堆栈打出来
+			//（Nitro 默认只记状态码，日志里看不到原因）
+			error(error, { event }) {
+				console.error('[nitro:error]', event?.path ?? '(unknown)', String((error as Error)?.stack ?? error).slice(0, 800))
+			},
+		},
 		prerender: {
 			// 修复部分平台会在文章路径后添加 `/`，导致闪现 404 错误
 			// https://github.com/nuxt/content/issues/2378
@@ -258,7 +265,7 @@ ${packageJson.homepage}
 				if (rel) {
 					ctx.content.path = `/${rel.replace(MD_EXT_RE, '')}`
 				}
-				else if (raw.includes('novel')) {
+				else if (raw.startsWith('novel/') || raw.includes('content/novel/')) {
 					// 诊断：path 里有 novel 却没匹配上，说明 file 的形态是第四种，
 					// 把真实字段名与取值打出来，下次构建即可据此精确修复
 					console.warn('[novel] 未识别的路径形态：', JSON.stringify({
