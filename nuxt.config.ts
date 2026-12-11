@@ -21,6 +21,8 @@ const MD_EXT_RE = /\.mdx?$/
 
 // 此处配置无需修改
 export default defineNuxtConfig({
+	// 构建目录：默认 .nuxt，可用 NUXT_BUILD_DIR 指定（本地验证构建时避免复用旧缓存）
+	buildDir: process.env.NUXT_BUILD_DIR || '.nuxt',
 	app: {
 		head: {
 			meta: [
