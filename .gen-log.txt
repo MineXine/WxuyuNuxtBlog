@@ -288,3 +288,6 @@ i [32m✓ built in 46.64s[39m
 i Building server...
 i [36mvite v7.3.1 [32mbuilding ssr environment for production...[36m[39m
 i transforming...
+
+ WARN  [33m[plugin unplugin-yaml] Sourcemap is likely to be incorrect: a plugin (unplugin-yaml) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help[39m
+
