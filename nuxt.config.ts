@@ -239,13 +239,33 @@ ${packageJson.homepage}
 			// 这里按文件路径重建，保留「卷名 / 章节名」原文。
 			// file.id 在不同环境形态不一（novel/x.md / content/novel/x.md / 绝对路径），三种都兜住。
 			try {
-				const file = ctx.file as { id?: string, path?: string } | undefined
-				const raw = String(file?.id ?? file?.path ?? '').split('\\').join('/')
-				const marker = '/content/novel/'
-				const at = raw.indexOf(marker)
-				const rel = at >= 0 ? raw.slice(at + '/content/'.length) : raw.replace(LEADING_SLASH_RE, '')
-				if (rel.startsWith('novel/'))
+				const file = ctx.file as { id?: string, path?: string, filePath?: string } | undefined
+				const raw = String(file?.id ?? file?.path ?? file?.filePath ?? '').split('\\').join('/').replace(LEADING_SLASH_RE, '')
+				// file.id 在不同环境形态不一，三种都覆盖（且不误伤 content/posts/novel/…）：
+				//   novel/x.md                 → 相对 id
+				//   content/novel/x.md         → 带 content 前缀（EdgeOne 构建环境）
+				//   <任意前缀>/content/novel/x.md → 绝对路径
+				let rel = ''
+				if (raw.startsWith('novel/'))
+					rel = raw
+				else if (raw.startsWith('content/novel/'))
+					rel = raw.slice('content/'.length)
+				else {
+					const at = raw.indexOf('content/novel/')
+					if (at >= 0)
+						rel = raw.slice(at + 'content/'.length)
+				}
+				if (rel) {
 					ctx.content.path = `/${rel.replace(MD_EXT_RE, '')}`
+				}
+				else if (raw.includes('novel')) {
+					// 诊断：path 里有 novel 却没匹配上，说明 file 的形态是第四种，
+					// 把真实字段名与取值打出来，下次构建即可据此精确修复
+					console.warn('[novel] 未识别的路径形态：', JSON.stringify({
+						keys: Object.keys((ctx.file ?? {}) as Record<string, unknown>),
+						raw,
+					}).slice(0, 300))
+				}
 			}
 			catch (error) {
 				console.warn('[novel] 重建 path 失败，已跳过：', String(error).slice(0, 120))
