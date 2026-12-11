@@ -1,0 +1,290 @@
+T  Building Nuxt for production...
+|
+•  Nuxt 4.4.2 (with Nitro 2.13.1, Vite 7.3.1 and Vue 3.5.30)
+[@nuxtjs/sitemap] i No dynamic sources detected. Consider enabling zeroRuntime to reduce server bundle size. See https://nuxtseo.com/sitemap/guides/zero-runtime
+[@nuxt/content] √ Processed 2 collections and 74 files in 236.74ms (74 cached, 0 parsed)
+i Nuxt Icon server bundle mode is set to local
+i
+================================
+Clarity 3.6.5
+https://github.com/L33Z22L11/blog-v3
+================================
+
+|
+•  Nitro preset: static
+√ Nuxt Icon loaded local collection zi with 1 icons
+[nuxt] i Compiled content/database.compressed.mjs in 2086.53ms
+i Nuxt Icon client bundle consist of 306 icons with 152.18KB(uncompressed) in size
+[nuxt] i Compiled nuxt-icon-client-bundle.mjs in 2213.43ms
+
+ WARN  Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+i Building client...
+i [36mvite v7.3.1 [32mbuilding client environment for production...[36m[39m
+
+ WARN  [33m[plugin nuxt:module-preload-polyfill] Sourcemap is likely to be incorrect: a plugin (nuxt:module-preload-polyfill) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help[39m
+
+i transforming...
+
+ WARN  [33m[plugin unplugin-yaml] Sourcemap is likely to be incorrect: a plugin (unplugin-yaml) was used to transform files, but didn't generate a sourcemap for the transformation. Consult the plugin documentation for help[39m
+
+
+ WARN  [33m[plugin vite:resolve] Module "stream" has been externalized for browser compatibility, imported by "D:/sxiaohe/sxiaohe/nuxt_blog/blog/node_modules/.pnpm/reading-time@1.5.0/node_modules/reading-time/lib/stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+
+
+ WARN  [33m[plugin vite:resolve] Module "util" has been externalized for browser compatibility, imported by "D:/sxiaohe/sxiaohe/nuxt_blog/blog/node_modules/.pnpm/reading-time@1.5.0/node_modules/reading-time/lib/stream.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+
+i [32m✓[39m 2123 modules transformed.
+i rendering chunks...
+
+ WARN  [33m[plugin vite:reporter] 
+(!) D:/sxiaohe/sxiaohe/nuxt_blog/blog/app/components/blog/BlogHeader.global.vue is dynamically imported by D:/sxiaohe/sxiaohe/nuxt_blog/blog/app/components/blog/BlogHeader.global.vue?nuxt_component=async&nuxt_component_name=BlogHeader&nuxt_component_export=default but also statically imported by D:/sxiaohe/sxiaohe/nuxt_blog/blog/app/components/blog/BlogSidebar.vue?vue&type=script&setup=true&lang.ts, D:/sxiaohe/sxiaohe/nuxt_blog/blog/app/pages/WutheringWaves.vue?vue&type=script&setup=true&lang.ts, D:/sxiaohe/sxiaohe/nuxt_blog/blog/app/pages/index.vue?vue&type=script&setup=true&lang.ts, D:/sxiaohe/sxiaohe/nuxt_blog/blog/app/pages/ispeak.vue?vue&type=script&setup=true&lang.ts, D:/sxiaohe/sxiaohe/nuxt_blog/blog/app/pages/link.vue?vue&type=script&setup=true&lang.ts, D:/sxiaohe/sxiaohe/nuxt_blog/blog/app/pages/novel/[slug].vue?vue&type=script&setup=true&lang.ts, D:/sxiaohe/sxiaohe/nuxt_blog/blog/app/pages/novel/index.vue?vue&type=script&setup=true&lang.ts, dynamic import will not move module into another chunk.
+[39m
+
+
+ WARN  [33m[plugin vite:reporter] 
+(!) D:/sxiaohe/sxiaohe/nuxt_blog/blog/app/components/content/Key.vue is dynamically imported by D:/sxiaohe/sxiaohe/nuxt_blog/blog/app/components/ispeak/MdcBlocks.vue?vue&type=script&setup=true&lang.ts, virtual:nuxt:D%3A%2Fsxiaohe%2Fsxiaohe%2Fnuxt_blog%2Fblog%2F.build-verify-1796966281%2Fcontent%2Fcomponents.ts but also statically imported by D:/sxiaohe/sxiaohe/nuxt_blog/blog/app/components/blog/BlogSidebar.vue?vue&type=script&setup=true&lang.ts, D:/sxiaohe/sxiaohe/nuxt_blog/blog/app/components/popover/Search.vue?vue&type=script&setup=true&lang.ts, dynamic import will not move module into another chunk.
+[39m
+
+
+ WARN  [33m[plugin vite:reporter] 
+(!) D:/sxiaohe/sxiaohe/nuxt_blog/blog/app/components/content/Tip.vue is dynamically imported by D:/sxiaohe/sxiaohe/nuxt_blog/blog/app/components/ispeak/MdcBlocks.vue?vue&type=script&setup=true&lang.ts, virtual:nuxt:D%3A%2Fsxiaohe%2Fsxiaohe%2Fnuxt_blog%2Fblog%2F.build-verify-1796966281%2Fcontent%2Fcomponents.ts but also statically imported by D:/sxiaohe/sxiaohe/nuxt_blog/blog/app/components/widget/CommGroup.vue, dynamic import will not move module into another chunk.
+[39m
+
+i computing gzip size...
+i [2m../.build-verify-1796966281/dist/client/[22m[32m_nuxt/sqlite3-opfs-async-proxy-C_otN2ZJ.js          [39m[1m[2m  9.45 kB[22m[1m[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[32mmanifest.json                                       [39m[1m[2m 67.73 kB[22m[1m[22m[2m │ gzip:   6.17 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[32m_nuxt/sqlite3-worker1-bundler-friendly-Bv6ABw9v.js  [39m[1m[2m196.87 kB[22m[1m[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[32m_nuxt/sqlite3.DBpDb1lf.wasm                         [39m[1m[2m856.45 kB[22m[1m[22m[2m │ gzip: 393.51 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[32m_nuxt/sqlite3-DBpDb1lf.wasm                         [39m[1m[2m856.45 kB[22m[1m[22m[2m │ gzip: 393.51 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/link.be-vjD1w.css                             [39m[1m[2m  0.04 kB[22m[1m[22m[2m │ gzip:   0.06 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/EmojiClock.IJisBIM_.css                       [39m[1m[2m  0.09 kB[22m[1m[22m[2m │ gzip:   0.11 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Pic.4IBVd9Vl.css                              [39m[1m[2m  0.10 kB[22m[1m[22m[2m │ gzip:   0.11 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Blur.BwRV_BIK.css                             [39m[1m[2m  0.11 kB[22m[1m[22m[2m │ gzip:   0.09 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/EquipmentItem.CGObCifx.css                    [39m[1m[2m  0.17 kB[22m[1m[22m[2m │ gzip:   0.15 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/SpineModel.BFM14_Wg.css                       [39m[1m[2m  0.18 kB[22m[1m[22m[2m │ gzip:   0.16 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/SectionTitle.NIVAEuha.css                     [39m[1m[2m  0.19 kB[22m[1m[22m[2m │ gzip:   0.16 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Secret.CSlmTeaA.css                           [39m[1m[2m  0.21 kB[22m[1m[22m[2m │ gzip:   0.15 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/VideoEmbed.C0c2j1M0.css                       [39m[1m[2m  0.22 kB[22m[1m[22m[2m │ gzip:   0.16 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Poetry.B8T1Va4s.css                           [39m[1m[2m  0.24 kB[22m[1m[22m[2m │ gzip:   0.15 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/preview.CcTGfYBH.css                          [39m[1m[2m  0.27 kB[22m[1m[22m[2m │ gzip:   0.17 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/MdTitle.CEKkMnke.css                          [39m[1m[2m  0.27 kB[22m[1m[22m[2m │ gzip:   0.18 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/ProseA.CtMJiEOc.css                           [39m[1m[2m  0.36 kB[22m[1m[22m[2m │ gzip:   0.23 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/ProseCode.DKYWNmF-.css                        [39m[1m[2m  0.39 kB[22m[1m[22m[2m │ gzip:   0.22 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/CardList.CFPQRoSu.css                         [39m[1m[2m  0.42 kB[22m[1m[22m[2m │ gzip:   0.25 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Error.CgiJNrz5.css                            [39m[1m[2m  0.49 kB[22m[1m[22m[2m │ gzip:   0.26 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Quote.C2NGvPui.css                            [39m[1m[2m  0.51 kB[22m[1m[22m[2m │ gzip:   0.28 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Chat.Ezt7WNPt.css                             [39m[1m[2m  0.59 kB[22m[1m[22m[2m │ gzip:   0.28 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Timeline.Bg3g_LlL.css                         [39m[1m[2m  0.61 kB[22m[1m[22m[2m │ gzip:   0.29 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/LinkBanner.BBbABUVD.css                       [39m[1m[2m  0.62 kB[22m[1m[22m[2m │ gzip:   0.29 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/LinkCard.KAddhyb-.css                         [39m[1m[2m  0.71 kB[22m[1m[22m[2m │ gzip:   0.34 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Alert.D-KbO_KR.css                            [39m[1m[2m  0.73 kB[22m[1m[22m[2m │ gzip:   0.34 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Folding.CK2mEYen.css                          [39m[1m[2m  0.78 kB[22m[1m[22m[2m │ gzip:   0.38 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/tags.CIL4psxu.css                             [39m[1m[2m  0.81 kB[22m[1m[22m[2m │ gzip:   0.37 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Lightbox.BaepbHzu.css                         [39m[1m[2m  0.84 kB[22m[1m[22m[2m │ gzip:   0.43 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Button.BB_Mnkdo.css                           [39m[1m[2m  0.89 kB[22m[1m[22m[2m │ gzip:   0.38 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Badge.C8IFYXB4.css                            [39m[1m[2m  0.89 kB[22m[1m[22m[2m │ gzip:   0.38 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/ProseTable.DHp5cQQd.css                       [39m[1m[2m  1.00 kB[22m[1m[22m[2m │ gzip:   0.42 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/ProseP.CM4XhNst.css                           [39m[1m[2m  1.01 kB[22m[1m[22m[2m │ gzip:   0.36 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Archive.Bl7LTt_2.css                          [39m[1m[2m  1.09 kB[22m[1m[22m[2m │ gzip:   0.46 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Copy.BlMI_JyA.css                             [39m[1m[2m  1.14 kB[22m[1m[22m[2m │ gzip:   0.44 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Pagination.DgOt5xOd.css                       [39m[1m[2m  1.17 kB[22m[1m[22m[2m │ gzip:   0.44 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Music.DXpRlmM1.css                            [39m[1m[2m  1.25 kB[22m[1m[22m[2m │ gzip:   0.49 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/OrderToggle.Cj8jZ9uq.css                      [39m[1m[2m  1.26 kB[22m[1m[22m[2m │ gzip:   0.43 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/heroStory.Cremi8cb.css                        [39m[1m[2m  1.34 kB[22m[1m[22m[2m │ gzip:   0.54 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/FeedGroup.Cz4aTOPU.css                        [39m[1m[2m  1.49 kB[22m[1m[22m[2m │ gzip:   0.51 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/ProjectGroup.CpGFfmoF.css                     [39m[1m[2m  1.50 kB[22m[1m[22m[2m │ gzip:   0.59 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Search.CGtRZ45y.css                           [39m[1m[2m  1.72 kB[22m[1m[22m[2m │ gzip:   0.64 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/FeedCard.BSMXXvdD.css                         [39m[1m[2m  1.83 kB[22m[1m[22m[2m │ gzip:   0.67 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/error-500.CXzq5OOC.css                        [39m[1m[2m  1.91 kB[22m[1m[22m[2m │ gzip:   0.73 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/hero.DlsUFJAC.css                             [39m[1m[2m  1.95 kB[22m[1m[22m[2m │ gzip:   0.76 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Article.BHYHBeka.css                          [39m[1m[2m  2.14 kB[22m[1m[22m[2m │ gzip:   0.66 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Share.Bs6OKi8E.css                            [39m[1m[2m  2.20 kB[22m[1m[22m[2m │ gzip:   0.76 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/equipment.xIS4R34U.css                        [39m[1m[2m  2.28 kB[22m[1m[22m[2m │ gzip:   0.65 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/error-404.bVCQiaa8.css                        [39m[1m[2m  2.43 kB[22m[1m[22m[2m │ gzip:   0.86 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/MusicScore.Cq84yoXE.css                       [39m[1m[2m  2.71 kB[22m[1m[22m[2m │ gzip:   0.67 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Comment.sUatBqDl.css                          [39m[1m[2m  2.88 kB[22m[1m[22m[2m │ gzip:   0.84 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/index.D3j3sjjT.css                            [39m[1m[2m  2.90 kB[22m[1m[22m[2m │ gzip:   0.97 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/index.CAWClMP_.css                            [39m[1m[2m  3.29 kB[22m[1m[22m[2m │ gzip:   1.01 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/ProsePre.CCCU6lha.css                         [39m[1m[2m  3.36 kB[22m[1m[22m[2m │ gzip:   1.04 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/reward.jZxzgfig.css                           [39m[1m[2m  3.50 kB[22m[1m[22m[2m │ gzip:   1.13 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/SeriesGroup.B052vPp-.css                      [39m[1m[2m  3.91 kB[22m[1m[22m[2m │ gzip:   1.13 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/MyDialog.CigBEtXc.css                         [39m[1m[2m  3.91 kB[22m[1m[22m[2m │ gzip:   1.06 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/heroTimelineEaster.Db04hZ6w.css               [39m[1m[2m  4.08 kB[22m[1m[22m[2m │ gzip:   0.91 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/hero.B13yKDWp.css                             [39m[1m[2m  4.13 kB[22m[1m[22m[2m │ gzip:   1.12 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/archive.BoTahSoN.css                          [39m[1m[2m  4.18 kB[22m[1m[22m[2m │ gzip:   1.25 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/heroResonMecha.8dZZ7ORh.css                   [39m[1m[2m  4.25 kB[22m[1m[22m[2m │ gzip:   0.99 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/_slug_.WuPzLUDx.css                           [39m[1m[2m  4.37 kB[22m[1m[22m[2m │ gzip:   1.10 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/equipment.CjlrHDrz.css                        [39m[1m[2m  5.13 kB[22m[1m[22m[2m │ gzip:   1.23 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/Tab.D2Q_VJ9Z.css                              [39m[1m[2m  5.17 kB[22m[1m[22m[2m │ gzip:   1.36 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/heroSpecial.DnzTfh45.css                      [39m[1m[2m  5.32 kB[22m[1m[22m[2m │ gzip:   1.11 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/InfoCard.jwDvmWwe.css                         [39m[1m[2m  5.33 kB[22m[1m[22m[2m │ gzip:   1.09 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/_slug_.BbbVXIdI.css                           [39m[1m[2m  5.58 kB[22m[1m[22m[2m │ gzip:   1.37 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/index.D3a9Yuou.css                            [39m[1m[2m  6.32 kB[22m[1m[22m[2m │ gzip:   1.45 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/about.BFNibFvd.css                            [39m[1m[2m  6.42 kB[22m[1m[22m[2m │ gzip:   1.48 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/SpineModelViewer.DwDBJlni.css                 [39m[1m[2m  6.45 kB[22m[1m[22m[2m │ gzip:   1.65 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/ispeak.DbzLW3eh.css                           [39m[1m[2m  6.51 kB[22m[1m[22m[2m │ gzip:   1.54 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/local.DiegsK4X.css                            [39m[1m[2m  7.34 kB[22m[1m[22m[2m │ gzip:   1.65 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/ChainDegree.D_F3aNqp.css                      [39m[1m[2m  8.24 kB[22m[1m[22m[2m │ gzip:   1.78 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/hot.DeUYrhUv.css                              [39m[1m[2m  9.49 kB[22m[1m[22m[2m │ gzip:   2.38 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/banguim.BjIUOAG3.css                          [39m[1m[2m 11.84 kB[22m[1m[22m[2m │ gzip:   2.62 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/circle.C6oh83nN.css                           [39m[1m[2m 13.64 kB[22m[1m[22m[2m │ gzip:   3.12 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/_...DKxgBLaY.css                              [39m[1m[2m 13.98 kB[22m[1m[22m[2m │ gzip:   3.03 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/index.-8hngHK1.css                            [39m[1m[2m 14.38 kB[22m[1m[22m[2m │ gzip:   3.56 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/steam.Cki11v0X.css                            [39m[1m[2m 14.54 kB[22m[1m[22m[2m │ gzip:   2.24 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[35m_nuxt/entry.C9FR77jY.css                            [39m[1m[2m 74.46 kB[22m[1m[22m[2m │ gzip:  15.75 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BmKQhgEm.js                                   [39m[1m[2m  0.07 kB[22m[1m[22m[2m │ gzip:   0.09 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/hTHQ_nW_.js                                   [39m[1m[2m  0.07 kB[22m[1m[22m[2m │ gzip:   0.09 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/bNaE6FFb.js                                   [39m[1m[2m  0.08 kB[22m[1m[22m[2m │ gzip:   0.10 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BjezK-VB.js                                   [39m[1m[2m  0.09 kB[22m[1m[22m[2m │ gzip:   0.10 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/B1TtTz4w.js                                   [39m[1m[2m  0.13 kB[22m[1m[22m[2m │ gzip:   0.13 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DwS8w8Kc.js                                   [39m[1m[2m  0.14 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/Cmkdh4eH.js                                   [39m[1m[2m  0.14 kB[22m[1m[22m[2m │ gzip:   0.15 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/Bl2rO7cN.js                                   [39m[1m[2m  0.14 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/NJhWhJCp.js                                   [39m[1m[2m  0.15 kB[22m[1m[22m[2m │ gzip:   0.15 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/COB1tmYc.js                                   [39m[1m[2m  0.15 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DTMaudKB.js                                   [39m[1m[2m  0.15 kB[22m[1m[22m[2m │ gzip:   0.13 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BUnXf3gy.js                                   [39m[1m[2m  0.15 kB[22m[1m[22m[2m │ gzip:   0.13 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BvqHpGsr.js                                   [39m[1m[2m  0.15 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DwUDkdV5.js                                   [39m[1m[2m  0.15 kB[22m[1m[22m[2m │ gzip:   0.13 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/C8CEw3Je.js                                   [39m[1m[2m  0.15 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DP1raNnX.js                                   [39m[1m[2m  0.15 kB[22m[1m[22m[2m │ gzip:   0.13 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/sMfbY7lV.js                                   [39m[1m[2m  0.15 kB[22m[1m[22m[2m │ gzip:   0.13 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BuDCJC2w.js                                   [39m[1m[2m  0.16 kB[22m[1m[22m[2m │ gzip:   0.15 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DIov_Qyu.js                                   [39m[1m[2m  0.16 kB[22m[1m[22m[2m │ gzip:   0.15 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/z-4gDUxT.js                                   [39m[1m[2m  0.17 kB[22m[1m[22m[2m │ gzip:   0.16 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/C9IzkaQJ.js                                   [39m[1m[2m  0.18 kB[22m[1m[22m[2m │ gzip:   0.16 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/yyywrN5k.js                                   [39m[1m[2m  0.18 kB[22m[1m[22m[2m │ gzip:   0.17 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/dA8Hd0Gk.js                                   [39m[1m[2m  0.21 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/T2NCZeQM.js                                   [39m[1m[2m  0.21 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DTNYEda_.js                                   [39m[1m[2m  0.21 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/gMNWuqib.js                                   [39m[1m[2m  0.21 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/g0iTv8Na.js                                   [39m[1m[2m  0.21 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/ChN65zz1.js                                   [39m[1m[2m  0.21 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BeupmyhH.js                                   [39m[1m[2m  0.21 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/CDxlX41s.js                                   [39m[1m[2m  0.21 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/CI0qjzpm.js                                   [39m[1m[2m  0.22 kB[22m[1m[22m[2m │ gzip:   0.20 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/QluuOICv.js                                   [39m[1m[2m  0.22 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BGXoUSrv.js                                   [39m[1m[2m  0.22 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/CUsFGxSl.js                                   [39m[1m[2m  0.22 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/Bpavqlwh.js                                   [39m[1m[2m  0.23 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/CatZduCp.js                                   [39m[1m[2m  0.27 kB[22m[1m[22m[2m │ gzip:   0.23 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BM0cvxr6.js                                   [39m[1m[2m  0.28 kB[22m[1m[22m[2m │ gzip:   0.23 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/g-zTuntM.js                                   [39m[1m[2m  0.31 kB[22m[1m[22m[2m │ gzip:   0.24 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BLY0rLun.js                                   [39m[1m[2m  0.31 kB[22m[1m[22m[2m │ gzip:   0.25 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BD4hNw7H.js                                   [39m[1m[2m  0.32 kB[22m[1m[22m[2m │ gzip:   0.25 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BRVM6uB6.js                                   [39m[1m[2m  0.34 kB[22m[1m[22m[2m │ gzip:   0.26 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BhBLOfQQ.js                                   [39m[1m[2m  0.37 kB[22m[1m[22m[2m │ gzip:   0.28 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/dudlFaHt.js                                   [39m[1m[2m  0.49 kB[22m[1m[22m[2m │ gzip:   0.34 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BbXD2pjL.js                                   [39m[1m[2m  0.50 kB[22m[1m[22m[2m │ gzip:   0.32 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/UFxbvo-5.js                                   [39m[1m[2m  0.50 kB[22m[1m[22m[2m │ gzip:   0.34 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DHeNYN2q.js                                   [39m[1m[2m  0.50 kB[22m[1m[22m[2m │ gzip:   0.34 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/hbLyy8pq.js                                   [39m[1m[2m  0.50 kB[22m[1m[22m[2m │ gzip:   0.34 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DGS21NU4.js                                   [39m[1m[2m  0.50 kB[22m[1m[22m[2m │ gzip:   0.34 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DnqP1hoI.js                                   [39m[1m[2m  0.50 kB[22m[1m[22m[2m │ gzip:   0.34 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DUzpKaYl.js                                   [39m[1m[2m  0.51 kB[22m[1m[22m[2m │ gzip:   0.34 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/B0M4IJh_.js                                   [39m[1m[2m  0.52 kB[22m[1m[22m[2m │ gzip:   0.36 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/Bk4EW-0V.js                                   [39m[1m[2m  0.54 kB[22m[1m[22m[2m │ gzip:   0.34 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/D0Uj66Yn.js                                   [39m[1m[2m  0.57 kB[22m[1m[22m[2m │ gzip:   0.40 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/CI2wLd-b.js                                   [39m[1m[2m  0.60 kB[22m[1m[22m[2m │ gzip:   0.36 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DaWZu8wl.js                                   [39m[1m[2m  0.64 kB[22m[1m[22m[2m │ gzip:   0.35 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/Dh18RsVl.js                                   [39m[1m[2m  0.66 kB[22m[1m[22m[2m │ gzip:   0.44 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/ALMihKWQ.js                                   [39m[1m[2m  0.68 kB[22m[1m[22m[2m │ gzip:   0.47 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/B3Pv_0So.js                                   [39m[1m[2m  0.69 kB[22m[1m[22m[2m │ gzip:   0.46 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DCKi5USj.js                                   [39m[1m[2m  0.73 kB[22m[1m[22m[2m │ gzip:   0.46 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/h-ohEM6e.js                                   [39m[1m[2m  0.73 kB[22m[1m[22m[2m │ gzip:   0.47 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DaA1ZqXX.js                                   [39m[1m[2m  0.75 kB[22m[1m[22m[2m │ gzip:   0.52 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/C6PqSyF9.js                                   [39m[1m[2m  0.86 kB[22m[1m[22m[2m │ gzip:   0.51 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BcuISQHv.js                                   [39m[1m[2m  0.87 kB[22m[1m[22m[2m │ gzip:   0.35 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BmGJAQFD.js                                   [39m[1m[2m  0.91 kB[22m[1m[22m[2m │ gzip:   0.62 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/B_-CNupK.js                                   [39m[1m[2m  0.93 kB[22m[1m[22m[2m │ gzip:   0.53 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/B8EFMhx3.js                                   [39m[1m[2m  0.94 kB[22m[1m[22m[2m │ gzip:   0.53 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/Bdz7v41o.js                                   [39m[1m[2m  0.96 kB[22m[1m[22m[2m │ gzip:   0.58 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DyNdGJ3x.js                                   [39m[1m[2m  1.01 kB[22m[1m[22m[2m │ gzip:   0.55 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/CznDI0iI.js                                   [39m[1m[2m  1.13 kB[22m[1m[22m[2m │ gzip:   0.65 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/CQzXvge8.js                                   [39m[1m[2m  1.14 kB[22m[1m[22m[2m │ gzip:   0.67 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/Dy080M9d.js                                   [39m[1m[2m  1.15 kB[22m[1m[22m[2m │ gzip:   0.75 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/9EMHIQz1.js                                   [39m[1m[2m  1.17 kB[22m[1m[22m[2m │ gzip:   0.70 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DNkgSu9R.js                                   [39m[1m[2m  1.19 kB[22m[1m[22m[2m │ gzip:   0.66 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/CUqoR5Uz.js                                   [39m[1m[2m  1.22 kB[22m[1m[22m[2m │ gzip:   0.74 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BWsMewx6.js                                   [39m[1m[2m  1.39 kB[22m[1m[22m[2m │ gzip:   0.86 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DkAcXB-_.js                                   [39m[1m[2m  1.47 kB[22m[1m[22m[2m │ gzip:   0.80 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DELl-R3a.js                                   [39m[1m[2m  1.48 kB[22m[1m[22m[2m │ gzip:   0.89 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/D5rfO0Z0.js                                   [39m[1m[2m  1.54 kB[22m[1m[22m[2m │ gzip:   0.86 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BwitAI3h.js                                   [39m[1m[2m  1.70 kB[22m[1m[22m[2m │ gzip:   1.03 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/CT6r-jwt.js                                   [39m[1m[2m  1.75 kB[22m[1m[22m[2m │ gzip:   0.88 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BOlGFQep.js                                   [39m[1m[2m  1.76 kB[22m[1m[22m[2m │ gzip:   0.97 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/Bx7y0p_p.js                                   [39m[1m[2m  1.85 kB[22m[1m[22m[2m │ gzip:   1.02 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/B4ivPtCX.js                                   [39m[1m[2m  1.86 kB[22m[1m[22m[2m │ gzip:   0.94 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/LlviXTbl.js                                   [39m[1m[2m  1.86 kB[22m[1m[22m[2m │ gzip:   1.14 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/NMQE8zXj.js                                   [39m[1m[2m  1.88 kB[22m[1m[22m[2m │ gzip:   1.22 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DHneneRC.js                                   [39m[1m[2m  1.93 kB[22m[1m[22m[2m │ gzip:   1.16 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/Dcx2SUsm.js                                   [39m[1m[2m  1.94 kB[22m[1m[22m[2m │ gzip:   1.01 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/VNd8sZRY.js                                   [39m[1m[2m  2.04 kB[22m[1m[22m[2m │ gzip:   1.13 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/ivwMOrWy.js                                   [39m[1m[2m  2.09 kB[22m[1m[22m[2m │ gzip:   1.00 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/_Imsp93l.js                                   [39m[1m[2m  2.18 kB[22m[1m[22m[2m │ gzip:   1.08 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/CEWW27Id.js                                   [39m[1m[2m  2.27 kB[22m[1m[22m[2m │ gzip:   1.15 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/bb38c0yb.js                                   [39m[1m[2m  2.29 kB[22m[1m[22m[2m │ gzip:   1.23 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/WsDaI04A.js                                   [39m[1m[2m  2.31 kB[22m[1m[22m[2m │ gzip:   1.05 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/W5WiUaT-.js                                   [39m[1m[2m  2.43 kB[22m[1m[22m[2m │ gzip:   1.20 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BtbcJH6l.js                                   [39m[1m[2m  2.46 kB[22m[1m[22m[2m │ gzip:   1.32 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/HsJeq4RF.js                                   [39m[1m[2m  2.55 kB[22m[1m[22m[2m │ gzip:   0.96 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/CPsUFn5y.js                                   [39m[1m[2m  2.57 kB[22m[1m[22m[2m │ gzip:   1.46 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/llfyWNYW.js                                   [39m[1m[2m  2.58 kB[22m[1m[22m[2m │ gzip:   1.09 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DRTqRMto.js                                   [39m[1m[2m  2.61 kB[22m[1m[22m[2m │ gzip:   1.22 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/B83vtb1M.js                                   [39m[1m[2m  2.64 kB[22m[1m[22m[2m │ gzip:   1.07 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/CiX3WEIV.js                                   [39m[1m[2m  2.69 kB[22m[1m[22m[2m │ gzip:   1.38 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/UxGzxGkU.js                                   [39m[1m[2m  2.83 kB[22m[1m[22m[2m │ gzip:   1.36 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DoSDwrZ6.js                                   [39m[1m[2m  3.03 kB[22m[1m[22m[2m │ gzip:   1.66 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BVc6zyQ6.js                                   [39m[1m[2m  3.45 kB[22m[1m[22m[2m │ gzip:   1.54 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BdPSJ6Yg.js                                   [39m[1m[2m  3.74 kB[22m[1m[22m[2m │ gzip:   1.68 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/B4Zy36VZ.js                                   [39m[1m[2m  4.10 kB[22m[1m[22m[2m │ gzip:   1.85 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/q4pt_5r2.js                                   [39m[1m[2m  4.21 kB[22m[1m[22m[2m │ gzip:   1.82 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BBUaFoRv.js                                   [39m[1m[2m  4.21 kB[22m[1m[22m[2m │ gzip:   1.97 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DB7AXZt7.js                                   [39m[1m[2m  4.61 kB[22m[1m[22m[2m │ gzip:   2.20 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/StnZKqch.js                                   [39m[1m[2m  4.71 kB[22m[1m[22m[2m │ gzip:   2.37 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DXDinpse.js                                   [39m[1m[2m  4.92 kB[22m[1m[22m[2m │ gzip:   1.97 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/CGNTHIwu.js                                   [39m[1m[2m  5.08 kB[22m[1m[22m[2m │ gzip:   2.26 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/hB2aVkFE.js                                   [39m[1m[2m  5.25 kB[22m[1m[22m[2m │ gzip:   2.60 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/JCcVJ_77.js                                   [39m[1m[2m  5.52 kB[22m[1m[22m[2m │ gzip:   2.42 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/fiEIu-QU.js                                   [39m[1m[2m  5.66 kB[22m[1m[22m[2m │ gzip:   1.90 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/CZ8QsI18.js                                   [39m[1m[2m  5.93 kB[22m[1m[22m[2m │ gzip:   2.65 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/AbwQ1zvC.js                                   [39m[1m[2m  6.44 kB[22m[1m[22m[2m │ gzip:   2.94 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DkwxJ64L.js                                   [39m[1m[2m  6.48 kB[22m[1m[22m[2m │ gzip:   3.27 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BvY6vDlI.js                                   [39m[1m[2m  7.18 kB[22m[1m[22m[2m │ gzip:   3.03 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DpLjFpCH.js                                   [39m[1m[2m  7.43 kB[22m[1m[22m[2m │ gzip:   2.81 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DWvTjLLB.js                                   [39m[1m[2m  8.06 kB[22m[1m[22m[2m │ gzip:   3.48 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/CnpEQgoF.js                                   [39m[1m[2m  8.22 kB[22m[1m[22m[2m │ gzip:   3.91 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BwDyMyQS.js                                   [39m[1m[2m  9.70 kB[22m[1m[22m[2m │ gzip:   4.19 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/CyNubl8E.js                                   [39m[1m[2m  9.78 kB[22m[1m[22m[2m │ gzip:   4.21 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DMToW0In.js                                   [39m[1m[2m 11.46 kB[22m[1m[22m[2m │ gzip:   4.00 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/BC_GQL-A.js                                   [39m[1m[2m 12.82 kB[22m[1m[22m[2m │ gzip:   4.66 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/C51KOlWG.js                                   [39m[1m[2m 13.00 kB[22m[1m[22m[2m │ gzip:   5.20 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/Dghoj2Hz.js                                   [39m[1m[2m 17.54 kB[22m[1m[22m[2m │ gzip:   6.85 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/ByC9dMzV.js                                   [39m[1m[2m 22.08 kB[22m[1m[22m[2m │ gzip:   7.97 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DOzP6UIb.js                                   [39m[1m[2m 27.82 kB[22m[1m[22m[2m │ gzip:  11.21 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/_Yu0cjbJ.js                                   [39m[1m[2m 29.70 kB[22m[1m[22m[2m │ gzip:  11.67 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DVMEJ2y_.js                                   [39m[1m[2m 33.79 kB[22m[1m[22m[2m │ gzip:   5.52 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/Br-kJ-w9.js                                   [39m[1m[2m 46.80 kB[22m[1m[22m[2m │ gzip:  15.42 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/C9dUb6Cb.js                                   [39m[1m[2m 47.26 kB[22m[1m[22m[2m │ gzip:   8.00 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/Btzrx0TC.js                                   [39m[1m[2m 59.05 kB[22m[1m[22m[2m │ gzip:  20.64 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/CDBlbr8M.js                                   [39m[1m[2m 63.39 kB[22m[1m[22m[2m │ gzip:  19.08 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/_GyHfYG6.js                                   [39m[1m[2m199.77 kB[22m[1m[22m[2m │ gzip:  59.04 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/DuGvGdCs.js                                   [39m[1m[2m466.42 kB[22m[1m[22m[2m │ gzip: 144.62 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/K5xL1Okp.js                                   [39m[1m[33m502.79 kB[39m[22m[2m │ gzip: 132.03 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/B3b7LTe1.js                                   [39m[1m[33m507.72 kB[39m[22m[2m │ gzip: 152.38 kB[22m
+i [2m../.build-verify-1796966281/dist/client/[22m[36m_nuxt/s_42o9bi.js                                   [39m[1m[33m753.75 kB[39m[22m[2m │ gzip: 276.19 kB[22m
+
+ WARN  [33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+
+i [32m✓ built in 46.64s[39m
+√ Client built in 46676ms
+i Building server...
+i [36mvite v7.3.1 [32mbuilding ssr environment for production...[36m[39m
+i transforming...

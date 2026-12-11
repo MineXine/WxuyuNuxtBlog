@@ -52,3 +52,9 @@ data/
 !public/data/
 !public/data/**
 content/novel/**
+
+# 构建备份（临时）
+_build-backup/
+
+# 临时构建目录
+.build-*/
