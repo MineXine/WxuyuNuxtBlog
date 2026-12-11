@@ -13,8 +13,8 @@ function pluginPath(path: string) {
 	return pathToFileURL(resolve(`./remark-plugins/${path}.ts`)).href
 }
 
-/** 路径分隔符（Windows 反斜杠转正斜杠） */
-const BACKSLASH_RE = /\\/g
+/** 路径开头的多余斜杠 */
+const LEADING_SLASH_RE = /^\/+/
 
 /** markdown 扩展名 */
 const MD_EXT_RE = /\.mdx?$/
@@ -228,29 +228,26 @@ ${packageJson.homepage}
 		},
 		'content:file:afterParse': (ctx) => {
 			const { permalink, path } = ctx.content as Record<string, string | undefined>
-			// 小说正文：默认的 path 会把中文目录名 slug 化成 /novel///03 这种，
-			// 这里按真实文件路径重建，保留「卷名 / 章节名」原文
-			// 小说正文的 path 处理放在 try 里：钩子一旦抛错会中断整个 content 索引，
-			// 构建期表现为与小说无关的页面（包括首页）一起 500
+			// 优先使用自定义链接（permalink/abbrlink），其次隐藏基于文件路由的 URL 中的 /posts 前缀
+			if (permalink) {
+				ctx.content.path = permalink
+				return
+			}
+			if (blogConfig.article.hidePostPrefix && path?.startsWith('/posts/'))
+				ctx.content.path = path.slice('/posts'.length)
+
+			// 小说正文：默认 path 会把中文目录名 slug 化成 /novel///03，
+			// 这里用 file.id（相对 content 的路径）重建，保留「卷名/章节名」原文。
+			// 全程 try/catch —— 这个钩子对每个文件都执行，抛错会中断整个 content 索引，
+			// 在构建期表现为与小说无关的页面（包括首页）一起 500。
 			try {
-				const filePath = String((ctx.file as { path?: string } | undefined)?.path ?? '').replace(BACKSLASH_RE, '/')
-				const novelIndex = filePath.indexOf('/content/novel/')
-				if (novelIndex >= 0) {
-					const relativePath = filePath.slice(novelIndex + '/content/'.length).replace(MD_EXT_RE, '')
-					ctx.content.path = `/${relativePath}`
-					// 小说正文归到「小说」分类，阅读页不显示「未分类」
-					ctx.content.categories = ['小说']
-					return
-				}
+				const id = String((ctx.file as { id?: string } | undefined)?.id ?? '').replace(LEADING_SLASH_RE, '')
+				if (id.startsWith('novel/'))
+					ctx.content.path = `/${id.replace(MD_EXT_RE, '')}`
 			}
 			catch (error) {
 				console.warn('[novel] 重建 path 失败，已跳过：', String(error).slice(0, 120))
 			}
-			// 优先使用自定义链接（permalink/abbrlink），其次隐藏基于文件路由的 URL 中的 /posts 前缀
-			if (permalink)
-				ctx.content.path = permalink
-			else if (blogConfig.article.hidePostPrefix && path?.startsWith('/posts/'))
-				ctx.content.path = path.slice('/posts'.length)
 		},
   },
 
