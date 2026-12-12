@@ -1,0 +1,14 @@
+diff --git a/dist/features/llms/runtime/server/content-llms.plugin.js b/dist/features/llms/runtime/server/content-llms.plugin.js
+--- a/dist/features/llms/runtime/server/content-llms.plugin.js
++++ b/dist/features/llms/runtime/server/content-llms.plugin.js
+@@ -59,7 +59,9 @@
+   if (["nitro-prerender", "nitro-dev"].includes(import.meta.preset)) {
+     nitroApp.hooks.hook("beforeResponse", (event) => {
+       if (event.path === "/") {
+-        appendHeader(event, "x-nitro-prerender", Array.from(prerenderPaths));
++        // 中文路径（如 /raw/novel/纸鸢与海/...）写进 HTTP 头会被 Node 拒绝（ByteString），
++        // 这里先做 URI 编码，避免预渲染首页时整页 500。
++        appendHeader(event, "x-nitro-prerender", Array.from(prerenderPaths).map((path) => encodeURI(path)));
+       }
+     });
+   }

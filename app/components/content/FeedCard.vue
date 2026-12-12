@@ -13,6 +13,20 @@ const title = computed(() => props.title ?? props.sitenick ?? props.author)
 const domainTip = computed(() => getDomainType(getMainDomain(props.link, true)))
 const domainIcon = computed(() => getDomainIcon(props.link))
 
+// 指向本站的友链（「我的博客信息」卡片）用相对路径：
+// 站内链接写成绝对地址会被 Link Checker 判为 absolute-site-urls
+const href = computed(() => {
+	try {
+		const url = new URL(props.link, appConfig.url)
+		if (url.origin === new URL(appConfig.url).origin)
+			return `${url.pathname}${url.search}${url.hash}`
+	}
+	catch {
+		// 非法 URL 原样输出
+	}
+	return props.link
+})
+
 function getInspectStyle(src: string): CSSProperties {
 	src = getMainDomain(src)
 	let color = 'red'
@@ -37,7 +51,7 @@ function getInspectStyle(src: string): CSSProperties {
 <Tooltip :delay="200" interactive ^role="link" hide-on-click="toggle">
 	<UtilLink
 		class="feed-card gradient-card"
-		:to="error ? undefined : link"
+		:to="error ? undefined : href"
 		rel="noopener"
 		:data-error="error"
 	>
