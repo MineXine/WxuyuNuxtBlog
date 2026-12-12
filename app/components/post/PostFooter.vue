@@ -159,7 +159,7 @@ const {
 		<div class="right">
 			<div class="post-reward">
 				<ZButton class="reward-button" @click="openShare()" style="font-size: 0.85em;">
-					<Icon name="proicons:sparkle-2" />
+					<Icon name="ph:sparkle-bold" />
 					打赏
 				</ZButton>
 			</div>

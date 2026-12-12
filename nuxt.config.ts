@@ -77,25 +77,7 @@ export default defineNuxtConfig({
 		inlineStyles: false,
 	},
 
-	hooks: {
-		// 诊断：SSR / prerender 渲染出错时打印堆栈。
-		// nitro.hooks.error 对 prerender 的 500 不触发，所以这里再挂一层
-		'app:error'(error) {
-			console.error('[app:error]', String((error as Error)?.stack ?? error).slice(0, 900))
-		},
-		'vue:error'(error) {
-			console.error('[vue:error]', String((error as Error)?.stack ?? error).slice(0, 900))
-		},
-	},
-
 	nitro: {
-		hooks: {
-			// 诊断：prerender 期间页面 500 时把真实堆栈打出来
-			//（Nitro 默认只记状态码，日志里看不到原因）
-			error(error, { event }) {
-				console.error('[nitro:error]', event?.path ?? '(unknown)', String((error as Error)?.stack ?? error).slice(0, 800))
-			},
-		},
 		prerender: {
 			// 修复部分平台会在文章路径后添加 `/`，导致闪现 404 错误
 			// https://github.com/nuxt/content/issues/2378
@@ -165,6 +147,11 @@ export default defineNuxtConfig({
 	},
 
 	vite: {
+		build: {
+			// 站点搜索依赖 content 的 sqlite wasm（~850kB），代码高亮又内置了 shiki 语言包，
+			// 这两个块本来就超过 500kB；把阈值放宽到 900kB，让更大体积的新块仍能报警
+			chunkSizeWarningLimit: 900,
+		},
 		css: {
 			preprocessorOptions: {
 				scss: {
