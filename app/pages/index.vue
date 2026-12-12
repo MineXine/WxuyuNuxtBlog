@@ -10,22 +10,7 @@ useSeoMeta({
 const layoutStore = useLayoutStore()
 layoutStore.setAside(['blog-stats', 'blog-tech', 'blog-log'])
 
-const { data: listRaw } = await useAsyncData('index_posts', async () => {
-	// 首页是 prerender 的第一批路由，content 库在首个请求时可能尚未初始化完成；
-	// 失败就重试几次，避免「只有首页 500、其余页面正常」这种竞态
-	for (let attempt = 0; attempt < 3; attempt++) {
-		try {
-			const list = await useArticleIndexOptions()
-			if (list.length)
-				return list
-		}
-		catch (error) {
-			console.warn(`[index] 文章列表第 ${attempt + 1} 次获取失败：`, String(error).slice(0, 160))
-		}
-		await new Promise(resolve => setTimeout(resolve, 400))
-	}
-	return []
-}, { default: () => [] })
+const { data: listRaw } = await useAsyncData('index_posts', () => useArticleIndexOptions(), { default: () => [] })
 const { listSorted, isAscending, sortOrder } = useArticleSort(listRaw, { bindDirectionQuery: 'asc', bindOrderQuery: 'sort' })
 const { category, categories, listCategorized } = useCategory(listSorted, { bindQuery: 'category' })
 const { page, totalPages, listPaged } = usePagination(listCategorized, { bindQuery: 'page' })
@@ -37,7 +22,8 @@ watch(category, () => {
 useSeoMeta({ title: () => (page.value > 1 ? `第${page.value}页` : '') })
 
 const listRecommended = computed(() => orderBy(
-	listRaw.value.filter(item => item.recommend !== null),
+	// recommend 缺省时在库中是 null；用 `!= null` 一并排除 undefined，避免整站文章都进精选
+	listRaw.value.filter(item => item.recommend != null),
 	['recommend', 'date'],
 	['desc'],
 ))

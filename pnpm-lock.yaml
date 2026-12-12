@@ -186,6 +186,9 @@ catalogs:
       version: 0.3.2
 
 patchedDependencies:
+  '@nuxt/content':
+    hash: ea99ae106966b0158ff6c89d2f53b3fe479f81db97e70e0cc90178432577ae84
+    path: patches/@nuxt__content.patch
   '@nuxt/image':
     hash: 579706651997597c070d331e56e6cf9f3deb05477e3696c678c5c49ff614ea9c
     path: patches/@nuxt__image.patch
@@ -217,7 +220,7 @@ importers:
         version: 0.0.8(magicast@0.5.2)(shiki@4.0.2)
       '@nuxt/content':
         specifier: catalog:content
-        version: 3.12.0(magicast@0.5.2)
+        version: 3.12.0(patch_hash=ea99ae106966b0158ff6c89d2f53b3fe479f81db97e70e0cc90178432577ae84)(magicast@0.5.2)
       '@nuxt/icon':
         specifier: catalog:ui
         version: 2.2.1(magicast@0.5.2)(vite@7.3.1(@types/node@25.5.0)(jiti@2.6.1)(sass-embedded@1.98.0)(sass@1.98.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))(vue@3.5.30(typescript@5.9.3))
@@ -10290,7 +10293,7 @@ snapshots:
       - magicast
       - supports-color
 
-  '@nuxt/content@3.12.0(magicast@0.5.2)':
+  '@nuxt/content@3.12.0(patch_hash=ea99ae106966b0158ff6c89d2f53b3fe479f81db97e70e0cc90178432577ae84)(magicast@0.5.2)':
     dependencies:
       '@nuxt/kit': 4.4.2(magicast@0.5.2)
       '@nuxtjs/mdc': 0.20.2(patch_hash=e0283e75f475e855851a8b791250710895e1946f9f5e93eef1d27db151c44a64)(magicast@0.5.2)
