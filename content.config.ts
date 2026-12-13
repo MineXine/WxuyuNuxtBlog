@@ -30,7 +30,7 @@ export interface ArticleSchema {
 
 const articleSchema = z.object({
 	title: z.string().optional(),
-	description: z.string().optional(),
+	description: z.string().default(''),
 	date: z.string().optional(),
 	updated: z.string().optional(),
 	published: z.string().optional(),
@@ -58,7 +58,7 @@ const articleSchema = z.object({
 /** 小说集合：文件夹用英文 slug，标题等展示信息写在 index.md 的 frontmatter。 */
 const novelSchema = z.object({
 	title: z.string(),
-	description: z.string().optional(),
+	description: z.string().default(''),
 	image: z.string().optional(),
 	author: z.string().optional(),
 	status: z.enum(['ongoing', 'completed', 'paused']).default('ongoing'),

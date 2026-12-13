@@ -44,5 +44,13 @@
   "/202403/boot-management": "/2024/boot-management",
   "/202403/helping-day": "/2024/helping-day",
   "/202404/archlinux-boot-repair": "/2024/archlinux-boot-repair",
-  "/202404/magic-code": "/2024/magic-code"
+  "/202404/magic-code": "/2024/magic-code",
+  "/about": "/",
+  "/about/": "/",
+  "/tags": "/archive",
+  "/tags/": "/archive",
+  "/steam": "/equipment",
+  "/steam/": "/equipment",
+  "/ispeak": "/circle",
+  "/ispeak/": "/circle"
 }
