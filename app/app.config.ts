@@ -135,7 +135,6 @@ export default defineAppConfig({
 					url: '#',
 					children: [
 						{ icon: 'ph:archive-bold', text: '经卷藏珍', url: '/archive' },
-						{ icon: 'ph:signature', text: '云篆星徽', url: '/tags' },
 						{ icon: 'ph:book-open-text-bold', text: '小说', url: '/novel' },
 					],
 				},
@@ -155,8 +154,6 @@ export default defineAppConfig({
 					children: [
 						{ icon: 'i-mingcute:bilibili-line', text: '追更历史', url: '/banguim' },
 						{ icon: 'ph:star-of-david-bold', text: '优良精装', url: '/equipment' },
-						{ icon: 'ph:steam-logo-bold', text: '游戏时刻', url: '/steam' },
-						{ icon: 'ph:chat-teardrop-text-bold', text: '闲言碎语', url: '/ispeak' },
 						{ icon: 'ph:fire-bold', text: '热搜', url: '/hot' },
 						// { icon: 'ph:cube-bold', text:'模型预览', url:'/spine'},
 						// { icon: 'ph:books-bold', text:'文档', url:'/wiki'}
@@ -164,7 +161,6 @@ export default defineAppConfig({
 				},
 				// { icon: 'ph:chats-bold', text:'纸笺寄语', url:'/comments' },
 				// { icon: 'ph:aperture-bold', text:'探索发现', url:'/discovery'},
-				{ icon: 'ph:apple-podcasts-logo-bold', text: '关于自己', url: '/about' },
 			],
 		},
 	] satisfies Nav,
