@@ -5,18 +5,19 @@
 </a>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .skip-link {
 	position: fixed;
+	inset-inline: 0;
 	top: -100%;
 	width: 80%;
-	margin: 1rem;
+	margin-inline: auto;
 	padding: 0.5rem;
 	text-align: center;
 	z-index: calc(infinity);
 }
 
 .skip-link:focus {
-	top: auto;
+	top: 1rem;
 }
 </style>

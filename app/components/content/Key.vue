@@ -8,6 +8,8 @@ const props = withDefaults(defineProps<{
 	code?: string
 	/** 仅 macOS 默认显示图标 */
 	icon?: boolean
+	/** 默认跟随读者系统 */
+	platform?: 'mac' | 'windows'
 	ctrl?: boolean
 	shift?: boolean
 	alt?: boolean
@@ -24,7 +26,10 @@ const emit = defineEmits<{
 	press: []
 }>()
 
-const isMac = computed(() => /mac ?os/i.test(navigator?.userAgent))
+const mounted = useMounted()
+const isMac = computed(() => props.platform
+	? props.platform === 'mac'
+	: mounted.value && /mac ?os/i.test(navigator?.userAgent))
 const useSymbol = computed(() => isMac.value ? props.icon !== false : props.icon)
 const keyJoiner = computed(() => useSymbol.value ? '' : '+')
 
@@ -38,7 +43,7 @@ const displayMap = {
 	'Control': 'Ctrl',
 	'Delete': 'Del',
 	'Escape': 'Esc',
-	'Meta': isMac.value ? 'Cmd' : 'Win',
+	get 'Meta'() { return isMac.value ? 'Cmd' : 'Win' },
 }
 
 // @keep-sorted
@@ -50,7 +55,7 @@ const symbolMap = {
 	'Delete': '⌦',
 	'Enter': '↵',
 	'Escape': '⎋',
-	'Meta': isMac.value ? '⌘' : '⊞',
+	get 'Meta'() { return isMac.value ? '⌘' : '⊞' },
 	'Shift': '⇧',
 	'Tab': '⇥',
 	'Win': '⊞',
@@ -131,14 +136,12 @@ useEventListener('blur', () => {
 </script>
 
 <template>
-<UtilHydrateSafe>
-	<kbd :class="{ active }" @click.stop="emit('press')">
-		<slot>{{ codeDisplay }}</slot>
-	</kbd>
-</UtilHydrateSafe>
+<kbd :class="{ active }" @click.stop="emit('press')">
+	<slot>{{ codeDisplay }}</slot>
+</kbd>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 kbd {
 	display: inline-block;
 	margin: 0.1em;

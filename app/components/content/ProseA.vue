@@ -1,10 +1,12 @@
 <script setup lang="ts">
-const props = defineProps<{
+const props = withDefaults(defineProps<{
 	href: string
-	icon?: string
-}>()
+	icon?: string | false
+}>(), {
+	icon: undefined,
+})
 
-const icon = computed(() => props.icon || getDomainIcon(props.href))
+const icon = computed(() => props.icon ?? getDomainIcon(props.href))
 const tip = computed(() => ({
 	content: isExtLink(props.href) ? getDomain(props.href) : safelyDecodeUriComponent(props.href),
 	inlinePositioning: true,
@@ -18,7 +20,7 @@ const tip = computed(() => ({
 </UtilLink>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .z-link[href] {
 	margin: -0.1em -0.2em;
 	padding: 0.1em 0.2em;
@@ -33,6 +35,15 @@ const tip = computed(() => ({
 
 	.domain-icon {
 		margin-inline-end: 0.1em;
+	}
+
+	&:has(img) {
+		display: inline-block;
+		vertical-align: middle;
+
+		& :deep(img) {
+			margin: 0;
+		}
 	}
 }
 </style>

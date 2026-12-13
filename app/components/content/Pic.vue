@@ -14,14 +14,19 @@ const slots = defineSlots<{
 	caption: () => any
 }>()
 
-const pic = ref()
-const picEl = useCurrentElement<HTMLImageElement>(pic)
-
+const pic = useTemplateRef<HTMLImageElement>('pic')
 const modalStore = useModalStore()
+
+const displayWidth = computed(() => {
+	const width = typeof props.width === 'number' ? props.width : Number(props.width)
+	return Number.isFinite(width) && width > 0 ? width : 720
+})
+
+const sizes = computed(() => `(max-width: 768px) 100vw, ${displayWidth.value}px`)
 
 const { open } = modalStore.use(
 	() => h(LazyPopoverLightbox, {
-		el: picEl.value,
+		el: unrefElement(pic)!,
 		caption: props.alt || props.caption || slots.caption,
 	}),
 	{ unique: true },
@@ -36,7 +41,9 @@ const { open } = modalStore.use(
 		class="image"
 		:style="{ cursor: zoom && 'zoom-in' }"
 		:alt="caption || alt"
-		:src :width :height :mirror :filter :densities :sizes :priority :loading :decoding
+		:src :width :height :mirror :filter :densities
+		:display-width="displayWidth"
+		:sizes
 		@click="zoom && open()"
 	/>
 	<figcaption v-if="caption || $slots.caption" aria-hidden>
@@ -47,7 +54,7 @@ const { open } = modalStore.use(
 </figure>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 figcaption {
 	margin-top: -0.5em;
 	font-size: 0.8em;

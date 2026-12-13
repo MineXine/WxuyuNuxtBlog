@@ -212,7 +212,7 @@ function replyTalk(content: string): void {
     <div class="Speak_Card_Footer">
       <div class="tag">
         <Badge class="tagCard" v-for="tag in talk.tags">
-          <Icon name="i-tabler:tag" />
+          <Icon name="i-ph:tag-bold" />
           {{ tag }}
         </Badge>        
       </div>

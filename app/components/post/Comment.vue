@@ -12,7 +12,7 @@ const showUndo = ref(false)
 const popoverBind = ref<TippyComponent['$props']>({})
 
 /** 评论区链接守卫 */
-useEventListener(commentEl, 'click', (e) => {
+useEventListener(commentEl, 'click', async (e) => {
 	if (!(e.target instanceof Element))
 		return
 
@@ -26,13 +26,15 @@ useEventListener(commentEl, 'click', (e) => {
 	e.preventDefault()
 	popoverEl.value?.hide()
 
-	popoverJumpTo.value = safelyDecodeUriComponent(popoverTarget.href)
+	const rectIndex = [...popoverTarget.getClientRects()].findIndex(r => e.clientY >= r.top && e.clientY <= r.bottom)
+	popoverJumpTo.value = popoverTarget.href
 	popoverBind.value = {
-		getReferenceClientRect: () => popoverTarget.getBoundingClientRect(),
+		getReferenceClientRect: () => popoverTarget.getClientRects()[rectIndex] ?? popoverTarget.getBoundingClientRect(),
 		triggerTarget: popoverTarget,
 	}
 
-	nextTick(checkUndoable)
+	await nextTick()
+	checkUndoable()
 	popoverEl.value?.show()
 }, { capture: true })
 
@@ -48,7 +50,7 @@ function undo() {
 }
 
 function confirmOpen() {
-	window.open(popoverInputEl.value?.textContent, '_blank')
+	window.open(popoverInputEl.value?.textContent, '_blank', 'noopener')
 }
 
 onMounted(() => {
@@ -92,7 +94,7 @@ onMounted(() => {
 					aria-label="恢复原始内容"
 					@click="undo()"
 				>
-					<Icon name="ph:arrow-u-up-left-bold" />
+					<Icon name="tabler:arrow-back-up" />
 				</button>
 
 				<ZButton
@@ -110,7 +112,7 @@ onMounted(() => {
 </section>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .z-comment {
 	margin: 3rem 1rem;
 
@@ -161,21 +163,23 @@ onMounted(() => {
 		@supports (corner-shape: squircle) {
 			corner-shape: superellipse(1.2);
 		}
+	}
 
-		&.tk-clickable {
-			cursor: auto;
-		}
+	.tk-avatar.tk-clickable {
+		cursor: auto;
 	}
 
 	.tk-time {
 		color: var(--c-text-3);
 	}
 
+	/* 防止 a 被 overflow hidden */
 	.tk-content {
-		margin-top: 0;
+		margin: -0.2em;
+		padding: 0.2em;
 	}
 
-	.tk-comments-title, .tk-nick > strong {
+	.tk-comments-title, .tk-nick {
 		font-family: var(--font-creative);
 	}
 
@@ -211,6 +215,19 @@ onMounted(() => {
 		overflow: auto;
 		border-radius: 0.5em;
 		font-size: 0.85em;
+	}
+
+	a {
+		margin: -0.1em -0.2em;
+		padding: 0.1em 0.2em;
+		background: linear-gradient(var(--c-primary-soft), var(--c-primary-soft)) no-repeat center bottom / 100% 0.1em;
+		color: var(--c-primary);
+		transition: all 0.2s;
+
+		&:hover {
+			border-radius: 0.3em;
+			background-size: 100% 100%;
+		}
 	}
 
 	p {
