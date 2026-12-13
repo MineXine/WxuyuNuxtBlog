@@ -1,12 +1,13 @@
-import type { CircleAllApiResponse, CircleFriendApiResponse } from '~/types/circle'
+import type { CircleAllApiResponse } from '~/types/circle'
+
 export type CircleType = keyof typeof CIRCLE_TYPE
 
 const CIRCLE_TYPE = {
-  moments: "all",
-  friend: "friend",
-  friend_post: "post",
-  random_friend: "randomfriend",
-  random_post: "randompost",
+	moments: 'all',
+	friend: 'friend',
+	friend_post: 'post',
+	random_friend: 'randomfriend',
+	random_post: 'randompost',
 } as const
 
 /**
@@ -24,25 +25,25 @@ const CIRCLE_TYPE = {
  * 该 composable 不再耦合 `page` 参数。
  */
 export default function useCircle(
-  linkType: Ref<keyof typeof CIRCLE_TYPE> = ref('moments')
+	linkType: Ref<keyof typeof CIRCLE_TYPE> = ref('moments'),
 ) {
-  const API_URL = 'https://circle.api.wxuyu.top'
-  const linkTypeValue = computed(() => CIRCLE_TYPE[toValue(linkType)])
-  const { data, status, error, refresh } = useFetch<CircleAllApiResponse>(
-    () => {
-      return `${API_URL}/${linkTypeValue.value}`
-    },
-    {
-      key: 'circle-all-data',
-      server: false,
-      lazy: true,
-      deep: false,
-      default: () => ({ statistical_data: { friends_num: 0, active_num: 0, error_num: 0, article_num: 0, last_updated_time: '' }, article_data: [] }),
-      getCachedData(key, nuxtApp) {
-        return nuxtApp.payload.data[key] ?? nuxtApp.static.data[key]
-      },
-    },
-  )
+	const API_URL = 'https://circle.api.wxuyu.top'
+	const linkTypeValue = computed(() => CIRCLE_TYPE[toValue(linkType)])
+	const { data, status, error, refresh } = useFetch<CircleAllApiResponse>(
+		() => {
+			return `${API_URL}/${linkTypeValue.value}`
+		},
+		{
+			key: 'circle-all-data',
+			server: false,
+			lazy: true,
+			deep: false,
+			default: () => ({ statistical_data: { friends_num: 0, active_num: 0, error_num: 0, article_num: 0, last_updated_time: '' }, article_data: [] }),
+			getCachedData(key, nuxtApp) {
+				return nuxtApp.payload.data[key] ?? nuxtApp.static.data[key]
+			},
+		},
+	)
 
-  return { data, status, error, refresh }
+	return { data, status, error, refresh }
 }

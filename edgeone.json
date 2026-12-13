@@ -16,14 +16,14 @@
           "value": "application/xml"
         }
       ],
-      "source": "/zhilu.opml"
+      "source": "*.opml"
     }
   ],
   "redirects": [
     {
       "destination": "https://www.zhilu.site/api/icon",
       "source": "/favicon.ico",
-      "statusCode": 308
+      "status": 308
     }
   ]
 }

@@ -76,7 +76,8 @@ code, pre {
 
 .logo {
 	height: 2.4em;
-	border-radius: 2em;
+	border-radius: 50%;
+	corner-shape: superellipse(1.2);
 	box-shadow: var(--xsl-shadow-1);
 }
 
@@ -92,10 +93,8 @@ code, pre {
 }
 
 .entry {
+	contain: paint;
 	display: block;
-	position: relative;
-	overflow: hidden;
-	overflow: clip;
 	margin: 1em 0;
 	border-radius: 0.8em;
 	box-shadow: var(--xsl-shadow-1);
@@ -230,6 +229,7 @@ img {
 }
 
 .entry-content img {
+	height: auto;
 	max-width: 100%;
 	border-radius: 0.2em;
 }

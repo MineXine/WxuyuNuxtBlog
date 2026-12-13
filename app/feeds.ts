@@ -23,7 +23,7 @@ export default [
 				archs: ['Hexo', '服务器'],
 				date: '2025-03-15',
 				comment: '',
-			},{
+			}, {
 				author: '『轻笑Chuckle』',
 				sitenick: '轻笑Chuckle',
 				title: '轻笑Chuckle',
@@ -35,7 +35,7 @@ export default [
 				archs: ['Hexo', 'Vercel'],
 				date: '2025-03-19',
 				comment: '',
-			},{
+			}, {
 				author: '贰猹',
 				sitenick: '贰猹',
 				title: '贰猹的小窝',
@@ -47,7 +47,7 @@ export default [
 				archs: ['Hexo', 'Vercel'],
 				date: '2025-03-19',
 				comment: '',
-			},{
+			}, {
 				author: '安知鱼',
 				sitenick: '安知鱼',
 				title: '安知鱼',
@@ -59,7 +59,7 @@ export default [
 				archs: ['Hexo', '服务器'],
 				date: '2025-03-19',
 				comment: '',
-			},{
+			}, {
 				author: '王先森',
 				sitenick: '王先森',
 				title: '王先森',
@@ -71,7 +71,7 @@ export default [
 				archs: ['Hexo', 'Vercel'],
 				date: '2025-03-19',
 				comment: '',
-			},{
+			}, {
 				author: '张洪Heo',
 				sitenick: '',
 				title: '张洪Heo',
@@ -83,7 +83,7 @@ export default [
 				archs: ['Hexo', '服务器'],
 				date: '2026-07-17',
 				comment: '',
-			},{
+			}, {
 				author: '保哥笔记',
 				sitenick: '李明',
 				title: '李明的博客',
@@ -117,7 +117,7 @@ export default [
 				archs: ['Hexo', 'Vercel'],
 				date: '2026-07-16',
 				comment: '',
-			},{
+			}, {
 				author: '天翔TNXG',
 				sitenick: '天翔TNXG',
 				title: '天翔TNXG',
@@ -129,7 +129,7 @@ export default [
 				archs: ['Next.js', 'Vercel'],
 				date: '2026-07-16',
 				comment: '',
-			},{
+			}, {
 				author: 'Pinpe',
 				sitenick: 'Pinpe',
 				title: 'Pinpe',
@@ -163,7 +163,7 @@ export default [
 				archs: ['Hexo', 'Vercel'],
 				date: '2025-03-19',
 				comment: '',
-			},{
+			}, {
 				author: 'Leonus',
 				sitenick: 'Leonus',
 				title: 'Leonus',
@@ -175,7 +175,7 @@ export default [
 				archs: ['Hexo', 'Vercel'],
 				date: '2025-04-19',
 				comment: '',
-			},{
+			}, {
 				author: 'Ariasaka',
 				sitenick: 'Ariasakaの小窝',
 				title: 'Ariasakaの小窝',
@@ -187,7 +187,7 @@ export default [
 				archs: ['Nuxt', 'Vercel'],
 				date: '2025-03-25',
 				comment: '',
-			},{
+			}, {
 				author: '别亦难',
 				sitenick: '别亦难',
 				title: '别亦难',
@@ -199,7 +199,7 @@ export default [
 				archs: ['Hexo', 'Vercel'],
 				date: '2025-03-30',
 				comment: '',
-			},{
+			}, {
 				author: '前尘小筑',
 				sitenick: '前尘小筑',
 				title: '前尘小筑',
@@ -211,7 +211,7 @@ export default [
 				archs: ['Hexo', 'Vercel'],
 				date: '2025-04-30',
 				comment: '',
-			},{
+			}, {
 				author: '葱苓sama',
 				sitenick: '葱苓小筑',
 				title: '葱苓小筑',
@@ -223,7 +223,7 @@ export default [
 				archs: ['Hexo', 'Vercel'],
 				date: '2025-03-19',
 				comment: '',
-			},{
+			}, {
 				author: '❖星港◎Star☆',
 				sitenick: '❖星港◎Star☆',
 				title: '❖星港◎Star☆',
@@ -235,7 +235,7 @@ export default [
 				archs: ['Hexo', 'Vercel'],
 				date: '2025-03-19',
 				comment: '',
-			},{
+			}, {
 				author: '青序栈',
 				sitenick: '',
 				title: '青序栈',

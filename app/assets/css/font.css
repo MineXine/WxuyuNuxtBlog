@@ -1,0 +1,36 @@
+:root {
+	--font-basic: "LXGW WenKai GB Screen", "InterVariable", /* Android/Linux */ sans-serif, /* Firefox */ "Noto Sans SC", sans-serif;
+	--font-serif: "LXGW WenKai GB Screen", /* Windows */ "Noto Serif SC-Local", "Noto Serif SC", serif;
+	--font-creative: "LXGW WenKai GB Screen", "InterVariable", sans-serif;
+	--font-stroke-free: "LXGW WenKai GB Screen", "Inter", /* macOS */ "Lantinghei SC", /* Windows */ "Microsoft YaHei", sans-serif;
+	--font-monospace: "JetBrains Mono", /* Android/Linux */ "monospace", /* Windows */ "Cascadia Code", /* Windows */ "Consolas", /* Apple */ "Monaco", var(--font-basic), monospace;
+
+	@media (max-resolution: 1.2dppx) {
+		--font-basic: "LXGW WenKai GB Screen", "InterVariable", system-ui, sans-serif;
+	}
+}
+
+/* eslint-disable css/no-invalid-at-rules -- CSS Fonts 的 @styleset 暂未被检查器识别 */
+@font-feature-values "InterVariable", "Inter" {
+	@styleset {
+		open-digits: 1;
+		disambiguation: 2;
+		round-quotes-and-commas: 3;
+		disambiguation-except-zero: 4;
+		circled-characters: 5;
+		squared-characters: 6;
+		square-punctuation: 7;
+		square-quotes: 8;
+	}
+}
+
+/* eslint-enable css/no-invalid-at-rules */
+/* 仅在 Chrome 130+ 启用本地可变字体 */
+/* autoprefixer: ignore next */
+/* @supports (box-decoration-break: clone) {
+	@font-face {
+		font-family: "LXGW WenKai GB Screen";
+		font-weight: 100 900;
+		src: local("LXGW WenKai GB Screen");
+	}
+} */

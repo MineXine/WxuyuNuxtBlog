@@ -1,27 +1,23 @@
+import { pascalCase } from 'es-toolkit/string'
 import {
 	ContentRenderer,
-	BlogWidget as WidgetBlogWidget,
-	WidgetBlogLog,
-	WidgetBlogPresence,
-	WidgetBlogStats,
-	WidgetBlogTech,
-	WidgetCommGroup,
-	WidgetEmpty,
-	WidgetLatestComments,
-	WidgetToc,
+	LazyBlogWidget,
+	LazyWidgetBlogLog,
+	LazyWidgetBlogStats,
+	LazyWidgetBlogTech,
+	LazyWidgetCommGroup,
+	LazyWidgetEmpty,
+	LazyWidgetToc,
 } from '#components'
-import { pascalCase } from 'es-toolkit/string'
 
 // @keep-sorted
 const rawWidgets = {
-	WidgetBlogLog,
-	WidgetBlogPresence,
-	WidgetBlogStats,
-	WidgetBlogTech,
-	WidgetCommGroup,
-	WidgetEmpty,
-	WidgetLatestComments,
-	WidgetToc,
+	LazyWidgetBlogLog,
+	LazyWidgetBlogStats,
+	LazyWidgetBlogTech,
+	LazyWidgetCommGroup,
+	LazyWidgetEmpty,
+	LazyWidgetToc,
 }
 
 type RawWidgetName = keyof typeof rawWidgets
@@ -33,15 +29,15 @@ type KebabCase<S extends string> = S extends `${infer First}${infer Rest}`
 
 type RemovePrefix<S extends string, Prefix extends string> = S extends `${Prefix}${infer Rest}` ? Rest : S
 
-export type WidgetName = RemovePrefix<KebabCase<RawWidgetName>, '-widget-'> | `meta-aside-${string}`
+export type WidgetName = RemovePrefix<KebabCase<RawWidgetName>, '-lazy-widget-'> | `meta-aside-${string}`
 
 export default function useWidgets(widgetList: MaybeRefOrGetter<WidgetName[]>) {
-	const store = useContentStore()
+	const { metaSlots } = useArticle()
 
 	function renderMetaSlots(widgetName: WidgetName) {
-		const slotsTree = store.meta.slots[widgetName.slice('meta-'.length)]
+		const slotsTree = metaSlots.value?.[widgetName.slice('meta-'.length)]
 		return h(
-			WidgetBlogWidget,
+			LazyBlogWidget,
 			{ card: !slotsTree, ...slotsTree?.props },
 			() => slotsTree
 				? h(ContentRenderer, { value: slotsTree })
@@ -53,7 +49,7 @@ export default function useWidgets(widgetList: MaybeRefOrGetter<WidgetName[]>) {
 		name: widgetName,
 		comp: widgetName.startsWith('meta-aside-')
 			? renderMetaSlots(widgetName)
-			: rawWidgets[`Widget${pascalCase(widgetName)}` as RawWidgetName],
+			: rawWidgets[`LazyWidget${pascalCase(widgetName)}` as RawWidgetName],
 	})))
 
 	return {

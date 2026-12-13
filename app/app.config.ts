@@ -1,14 +1,17 @@
 import type { Nav, NavItem } from '~/types/nav'
 import { Temporal } from 'temporal-polyfill'
+import PageConfig from '~~/app/page.config'
 import blogConfig from '~~/blog.config'
 
-// 图标查询：https://yesicon.app/ph?s=bold
+// 图标查询：https://yesicon.app/tabler
 // 图标插件：https://marketplace.visualstudio.com/items?itemName=antfu.iconify
+
 // @keep-sorted
 export default defineAppConfig({
 	// 将 blog.config 中的配置项复制到 appConfig，方便调用
 	...blogConfig,
-
+	// 将 page.config 中的配置项复制到 appConfig，方便调用
+	...PageConfig,
 	component: {
 		alert: {
 			/** 默认使用卡片风格还是扁平风格 */
@@ -32,13 +35,6 @@ export default defineAppConfig({
 		excerpt: {
 			animation: true,
 			caret: '_',
-			label: blogConfig.excerpt?.label ?? '智能摘要',
-			badge: blogConfig.excerpt?.badge ?? 'Kimi·K2-Turbo',
-		},
-
-		presence: {
-			/** 右侧在线状态组件轮询间隔（毫秒） */
-			refreshInterval: 15000,
 		},
 
 		/** 精选文章 Slide */
@@ -49,13 +45,9 @@ export default defineAppConfig({
 
 		stats: {
 			/** 归档页面每年标题对应的年龄 */
-			birthYear: 2006,
+			birthYear: 2003,
 			/** blog-stats widget 的预置文本 */
 			wordCount: '约10万',
-		},
-
-		sidebar: {
-			show: 'left' as 'top' | 'left',
 		},
 	},
 
@@ -63,15 +55,6 @@ export default defineAppConfig({
 	footer: {
 		/** 页脚版权信息，支持 <br> 换行等 HTML 标签 */
 		copyright: `© ${Temporal.Now.plainDateISO().year.toString()} ${blogConfig.author.name}`,
-		/** 侧边栏底部装饰图片配置 */
-		// decorativeImage: {
-		//	url: 'https://blog-files.101045700.xyz/MaitetsuVideoFix/Home.webp', // 装饰图 URL，为空则不显示
-		//	opacity: 0.6, // 透明度（0~1），越小越淡
-		//	height: '12rem', // 装饰层高度
-		//	backgroundSize: 'cover', // 背景拉伸方式
-		//	backgroundPosition: 'center', // 背景定位
-		//	backgroundRepeat: 'no-repeat', // 背景是否重复
-		// },
 		/** 侧边栏底部图标导航 */
 		iconNav: [
 			{ icon: 'ph:house-bold', text: '个人主页', url: '/' },
@@ -80,8 +63,6 @@ export default defineAppConfig({
 			{ icon: 'ph:rss-simple-bold', text: 'Atom订阅', url: '/atom.xml' },
 			{ icon: 'ph:subway-bold', text: '开往', url: 'https://www.travellings.cn/' },
 		] satisfies NavItem[],
-		/** 页脚版权信息底部的其他信息 */
-		message: '',
 		/** 页脚站点地图 */
 		nav: [
 			{
@@ -116,22 +97,22 @@ export default defineAppConfig({
 		/** 展示标题文本，否则展示纯 Logo */
 		showTitle: true,
 		subtitle: blogConfig.subtitle,
+		emojiTail: ['📄', '🦌', '🙌', '🐟', '🏖️'],
 	},
 
-	hotGetConfig: {
-		Api: 'https://hot-api.liiiu.cn',
-		/** 卡片布局：'grid' 竖向卡片 / 'row' 横向单列 */
-		layout: 'row' as 'grid' | 'row',
-		/**
-		 * 「首条单栏大卡 + 其余两栏卡片」布局总开关
-		 *
-		 * - true 时忽略上面的 layout，强制使用 featured 布局
-		 * - 组件 props.featured 传布尔值可单独覆盖此全局开关
-		 * - 页面级设置（pages/hot.vue 的 pageFeaturedLayout）优先于此处
-		 */
-		featuredLayout: true,
-		timeout: 200,
-		RefreshInterval: 5 * 60 * 1000,
+	/** 运行时图片缩放，详见 docs/10-images.md */
+	image: {
+		/** none：原图直出；wsrv：公共图片服务；custom：自建端点 */
+		provider: 'wsrv' as 'none' | 'wsrv' | 'custom',
+		/** custom 端点，接收 url / w / fit / q / format 查询参数 */
+		customBase: '',
+		/** 站内相对路径转绝对 URL 时使用的地址，留空则取 blogConfig.url */
+		baseUrl: '',
+		/** 开发环境是否也走远程缩放；默认关闭，避免本地新图在线上尚不存在时 404 */
+		devTransform: false,
+		quality: 78,
+		widths: [240, 320, 480, 640, 800, 960, 1280, 1600, 1920],
+		maxWidth: 2048,
 	},
 
 	/** 友链页面 */
@@ -140,9 +121,6 @@ export default defineAppConfig({
 		remindNoFeed: true,
 		/** 友链分组内随机排序 */
 		randomInGroup: true,
-		/** 友链朋友圈API */
-		CircleApi: 'https://circle.wxuyu.top',
-		CircleEndTotal: 20,
 	},
 
 	/** 左侧栏导航 */
@@ -158,6 +136,7 @@ export default defineAppConfig({
 					children: [
 						{ icon: 'ph:archive-bold', text: '经卷藏珍', url: '/archive' },
 						{ icon: 'ph:signature', text: '云篆星徽', url: '/tags' },
+						{ icon: 'ph:book-open-text-bold', text: '小说', url: '/novel' },
 					],
 				},
 				{
@@ -178,8 +157,7 @@ export default defineAppConfig({
 						{ icon: 'ph:star-of-david-bold', text: '优良精装', url: '/equipment' },
 						{ icon: 'ph:steam-logo-bold', text: '游戏时刻', url: '/steam' },
 						{ icon: 'ph:chat-teardrop-text-bold', text: '闲言碎语', url: '/ispeak' },
-						{ icon: 'ph:book-open-text-bold', text: '小说', url: '/novel' },
-						{ icon: 'bxs:hot', text: '热搜', url: '/hot' },
+						{ icon: 'ph:fire-bold', text: '热搜', url: '/hot' },
 						// { icon: 'ph:cube-bold', text:'模型预览', url:'/spine'},
 						// { icon: 'ph:books-bold', text:'文档', url:'/wiki'}
 					],
@@ -201,15 +179,15 @@ export default defineAppConfig({
 
 	themes: {
 		light: {
-			icon: 'ph:sun-bold',
+			icon: 'tabler:sun',
 			tip: '浅色模式',
 		},
 		system: {
-			icon: 'ph:monitor-bold',
+			icon: 'tabler:device-desktop',
 			tip: '跟随系统',
 		},
 		dark: {
-			icon: 'ph:moon-bold',
+			icon: 'tabler:moon',
 			tip: '深色模式',
 		},
 	},

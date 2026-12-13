@@ -2,29 +2,28 @@
 <BlogWidget
 	card
 	dim
-	title="闲聊/技术社区"
-	bg-img="https://blog-files.101045700.xyz/backgrounds/2b8b5c190c2176b1bc7732f957ce8af8.avif"
-	bg-right
+	title="博客/技术社区"
+	bg-img="https://p.qlogo.cn/gh/169994096/169994096/100/"
+	bg-aside
 >
 	<div class="title text-creative">
-		个人QQ
+		纸网接入点
 	</div>
 
 	<Tip copy icon :tip-options="{ placement: 'left' }">
-		<Icon name="ri:qq-fill" />3227988255
+		<Icon name="ri:qq-fill" />
+		<span>169994096</span>
 	</Tip>
 </BlogWidget>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .title {
 	background-clip: text;
 	background-image: linear-gradient(60deg, var(--c-accent) -30%, var(--c-primary), var(--c-text-1));
 	background-position: 100% 0;
 	background-size: 200%;
 	font-size: 1.8em;
-	font-weight: 800;
-	letter-spacing: 0.05em;
 	color: transparent;
 	transition: background-position 0.2s;
 

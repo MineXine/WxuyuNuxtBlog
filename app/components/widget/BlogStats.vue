@@ -5,17 +5,7 @@ const appConfig = useAppConfig()
 const runtimeConfig = useRuntimeConfig()
 
 // 响应头不正确时，stats.value 可能会是字符串，首次属性访问可能为 undefined
-const { data: stats } = await useAsyncData('blog-stats', async () => {
-	try {
-		return await $fetch('/api/stats')
-	}
-	catch (error) {
-		// prerender 阶段 /api/stats 可能尚未就绪或响应异常；
-		// 未捕获的 ofetch 异常会让整个页面 500，这里一律吞掉并回退到空数据
-		console.warn('[stats] 获取失败，已回退：', String(error).slice(0, 120))
-		return null
-	}
-}, { default: () => null })
+const { data: stats } = useFetch('/api/stats')
 
 const yearlyTip = computed(() => Object
 	.entries(stats.value?.annual || {})
@@ -36,7 +26,7 @@ const blogStats = [{
 		tipPrefix: '构建于',
 	}),
 }, {
-	label: '总字数',
+	label: appConfig.stats.includePaths.length ? '文章字数' : '总字数',
 	value: computed(() => formatNumber(stats.value?.total?.words) || '--'),
 	tip: yearlyTip,
 }]

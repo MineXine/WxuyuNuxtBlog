@@ -1,49 +1,50 @@
 <script setup lang="ts">
 import type { CircleArticleData, CircleStatisticalData } from '~/types/circle'
 
+import Autoplay from 'embla-carousel-autoplay'
+// 鼠标横向滚动 / Shift + 纵向滚轮事件
+import emblaCarouselVue from 'embla-carousel-vue'
+import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures'
+
 /** 每页显示条数 */
 const ITEMS_PER_PAGE = 10
 
 useSeoMeta({
-  title: '塘文集锦',
+	title: '塘文集锦',
 })
-
-const layoutStore = useLayoutStore()
-layoutStore.setAside(['blog-stats', 'blog-tech', 'blog-log'])
 
 // --- 数据层 ---
 const linkType = ref<CircleType>('moments')
 const { data, status, error, refresh } = useCircle(linkType)
 
 const circleItems = computed<CircleArticleData[]>(
-  () => data.value?.article_data ?? [],
+	() => data.value?.article_data ?? [],
 )
 
 const circleCount = computed<CircleStatisticalData>(
-  () => data.value?.statistical_data ?? {
-    friends_num: 0, active_num: 0, error_num: 0,
-    article_num: 0, last_updated_time: '',
-  },
+	() => data.value?.statistical_data ?? {
+		friends_num: 0,
+		active_num: 0,
+		error_num: 0,
+		article_num: 0,
+		last_updated_time: '',
+	},
 )
 
 const totalArticles = computed(() => circleCount.value.article_num)
-const totalFriends = computed(() => circleCount.value.friends_num)
 
 // --- 筛选器（feeds.ts 友链数据过滤 API 文章） ---
 const {
-  filteredArticles,
-  matchedCount: filteredMatchedCount,
-  filterGroups,
-  selectedGroup,
-  selectedFriendLink,
-  selectedLabel,
-  resetFilter,
-  selectGroup,
-  selectFriend,
+	filteredArticles,
+	matchedCount: filteredMatchedCount,
+	filterGroups,
+	selectedGroup,
+	selectedFriendLink,
+	selectedLabel,
+	resetFilter,
+	selectGroup,
+	selectFriend,
 } = useCircleFilter(circleItems)
-
-// 筛选后的文章总数
-const filteredTotal = computed(() => filteredArticles.value.length)
 
 // --- 加载/错误/空状态 ---
 const isReady = computed(() => status.value === 'success' && !error.value)
@@ -51,8 +52,8 @@ const isEmpty = computed(() => isReady.value && filteredArticles.value.length ==
 
 // --- 分页（基于筛选后的文章） ---
 const { page, totalPages } = usePagination(filteredArticles, {
-  perPage: ITEMS_PER_PAGE,
-  bindQuery: 'page',
+	perPage: ITEMS_PER_PAGE,
+	bindQuery: 'page',
 })
 
 const showPagination = computed(() => isReady.value && totalPages.value > 1)
@@ -62,58 +63,54 @@ const sharedNow = useNow({ interval: 60_000 })
 
 // --- Grid 均衡：跨页借调卡片，缩小同行摘要高度差 ---
 function rebalanceGrid(items: CircleArticleData[]): CircleArticleData[] {
-  if (items.length < 2) return items
+	if (items.length < 2)
+		return items
 
-  const result = [...items]
+	const result = [...items]
 
-  // 只对偶数位配对同行的两张卡片（CSS Grid 2 列布局）
-  for (let i = 0; i + 1 < result.length; i += 2) {
-    const a = result[i]
-    const b = result[i + 1]
-    const lenA = a.summary?.length ?? 0
-    const lenB = b.summary?.length ?? 0
+	// 只对偶数位配对同行的两张卡片（CSS Grid 2 列布局）
+	for (let i = 0; i + 1 < result.length; i += 2) {
+		const a = result[i]
+		const b = result[i + 1]
+		const lenA = a.summary?.length ?? 0
+		const lenB = b.summary?.length ?? 0
 
-    // 差值超过 50% 且短的一方为空洞，则从后续页找替换
-    const ratio = Math.max(lenA, lenB) > 0
-      ? Math.min(lenA, lenB) / Math.max(lenA, lenB)
-      : 1
+		// 差值超过 50% 且短的一方为空洞，则从后续页找替换
+		const ratio = Math.max(lenA, lenB) > 0
+			? Math.min(lenA, lenB) / Math.max(lenA, lenB)
+			: 1
 
-    if (ratio < 0.5) {
-      const shortIdx = lenA < lenB ? i : i + 1
-      const shortLen = Math.min(lenA, lenB)
+		if (ratio < 0.5) {
+			const shortIdx = lenA < lenB ? i : i + 1
+			const shortLen = Math.min(lenA, lenB)
 
-      // 从第 3 张开始找摘要长度相近的替补
-      for (let j = i + 2; j < result.length; j++) {
-        const candidateLen = result[j].summary?.length ?? 0
-        const diff = Math.abs(candidateLen - shortLen)
-        const maxLen = Math.max(candidateLen, Math.max(lenA, lenB))
-        const candidateRatio = maxLen > 0 ? diff / maxLen : 0
+			// 从第 3 张开始找摘要长度相近的替补
+			for (let j = i + 2; j < result.length; j++) {
+				const candidateLen = result[j].summary?.length ?? 0
+				const diff = Math.abs(candidateLen - shortLen)
+				const maxLen = Math.max(candidateLen, Math.max(lenA, lenB))
+				const candidateRatio = maxLen > 0 ? diff / maxLen : 0
 
-        if (candidateRatio < 0.4) {
-          // 交换
-          ;[result[shortIdx], result[j]] = [result[j], result[shortIdx]]
-          break
-        }
-      }
-    }
-  }
+				if (candidateRatio < 0.4) {
+					// 交换
+					;[result[shortIdx], result[j]] = [result[j], result[shortIdx]]
+					break
+				}
+			}
+		}
+	}
 
-  return result
+	return result
 }
 
 const balancedItems = computed(() => rebalanceGrid(filteredArticles.value))
 const balancedPaged = computed(() => {
-  const start = (page.value - 1) * ITEMS_PER_PAGE
-  return balancedItems.value.slice(start, start + ITEMS_PER_PAGE)
+	const start = (page.value - 1) * ITEMS_PER_PAGE
+	return balancedItems.value.slice(start, start + ITEMS_PER_PAGE)
 })
 
 // --- 骨架屏计数 ---
 const skeletonCount = computed(() => Math.min(ITEMS_PER_PAGE, Math.max(4, totalArticles.value || 6)))
-
-// 鼠标横向滚动 / Shift + 纵向滚轮事件
-import emblaCarouselVue from 'embla-carousel-vue'
-import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures'
-import Autoplay from 'embla-carousel-autoplay'
 // @keep-sorted
 const [carouselEl, carouselApi] = emblaCarouselVue({
 	containScroll: false,
@@ -133,9 +130,15 @@ useEventListener(carouselEl, 'wheel', (e) => {
 </script>
 
 <template>
-  <div class="circle-main">
-    <!-- 顶部标题栏 -->
-    <!-- <div class="circle-header">
+<template #aside>
+	<WidgetBlogStats />
+	<WidgetBlogTech />
+	<WidgetCommGroup />
+</template>
+
+<div class="circle-main">
+	<!-- 顶部标题栏 -->
+	<!-- <div class="circle-header">
       <h1 class="circle-header-title">RSS 动态聚合</h1>
       <div class="circle-header-info">
         <template v-if="isReady">
@@ -146,68 +149,68 @@ useEventListener(carouselEl, 'wheel', (e) => {
         <span v-else class="circle-header-muted">加载中…</span>
       </div>
     </div> -->
-    <!-- 骨架屏 -->
-    <div v-if="!isReady && !error" class="circle-grid circle-skeleton-grid">
-      <div
-        v-for="n in skeletonCount"
-        :key="'skel-' + n"
-        class="circle-skeleton"
-        :style="{ animationDelay: `${n * 80}ms` }"
-      />
-    </div>
+	<!-- 骨架屏 -->
+	<div v-if="!isReady && !error" class="circle-grid circle-skeleton-grid">
+		<div
+			v-for="n in skeletonCount"
+			:key="`skel-${n}`"
+			class="circle-skeleton"
+			:style="{ animationDelay: `${n * 80}ms` }"
+		/>
+	</div>
 
-    <!-- 错误 -->
-    <div v-else-if="error" class="circle-status circle-status--error">
-      <Icon name="solar:siren-rounded-bold-duotone" class="circle-status-icon" />
-      <span>数据获取失败，请稍后再试</span>
-      <button class="circle-retry-btn" @click="refresh()">
-        <Icon name="ph:arrow-clockwise-bold" />
-        重试
-      </button>
-    </div>
+	<!-- 错误 -->
+	<div v-else-if="error" class="circle-status circle-status--error">
+		<Icon name="solar:siren-rounded-bold-duotone" class="circle-status-icon" />
+		<span>数据获取失败，请稍后再试</span>
+		<button class="circle-retry-btn" @click="refresh()">
+			<Icon name="ph:arrow-clockwise-bold" />
+			重试
+		</button>
+	</div>
 
-    <!-- 空数据 -->
-    <div v-else-if="isEmpty" class="circle-status circle-status--empty">
-      <Icon name="ph:fish-light" class="circle-status-icon" />
-      <span>暂无匹配文章</span>
-    </div>
+	<!-- 空数据 -->
+	<div v-else-if="isEmpty" class="circle-status circle-status--empty">
+		<Icon name="ph:fish-light" class="circle-status-icon" />
+		<span>暂无匹配文章</span>
+	</div>
 
-    <!-- 卡片网格 -->
-    <div v-else class="circle-grid-container">
-      <!-- 筛选栏 -->
-      <ShowcaseCircleFilterBar
-        :groups="filterGroups"
-        :selected-group="selectedGroup"
-        :selected-friend-link="selectedFriendLink"
-        :selected-label="selectedLabel"
-        :total-count="totalArticles"
-        :matched-count="filteredMatchedCount"
-        @select-group="selectGroup"
-        @select-friend="selectFriend"
-        @reset="resetFilter"
-      />
+	<!-- 卡片网格 -->
+	<div v-else class="circle-grid-container">
+		<!-- 筛选栏 -->
+		<PageCircleFilterBar
+			:groups="filterGroups"
+			:selected-group="selectedGroup"
+			:selected-friend-link="selectedFriendLink"
+			:selected-label="selectedLabel"
+			:total-count="totalArticles"
+			:matched-count="filteredMatchedCount"
+			@selectGroup="selectGroup"
+			@selectFriend="selectFriend"
+			@reset="resetFilter"
+		/>
 
-      <TransitionGroup name="circle-fade" tag="div" class="circle-grid">
-        <ShowcaseRssFeedCard
-          v-for="item in balancedPaged"
-          :key="item.floor"
-          :data="item"
-          :now="sharedNow"
-        />
-      </TransitionGroup>
-    </div>
+		<TransitionGroup name="circle-fade" tag="div" class="circle-grid">
+			<PageCircleCard
+				v-for="item in balancedPaged"
+				:key="item.floor"
+				:data="item"
+				:now="sharedNow"
+			/>
+		</TransitionGroup>
+	</div>
 
-    <!-- 分页（仅 ready + 多页时显示） -->
-    <div v-if="showPagination" class="circle-pagination">
-      <ZPagination
-        v-model="page"
-        :total-pages="totalPages"
-      />
-    </div>
-  </div>
+	<!-- 分页（仅 ready + 多页时显示） -->
+	<div v-if="showPagination" class="circle-pagination">
+		<ZPagination
+			v-model="page"
+			:total-pages="totalPages"
+		/>
+	</div>
+</div>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 /* ---- 字体 ---- */
 @font-face {
     font-family: '快看世界体';

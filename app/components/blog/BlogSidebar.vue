@@ -1,23 +1,11 @@
 <script setup lang="ts">
 import { watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Icon, LazyPopoverMyDialog } from '#components';
 
 // TODO: 暂时移除 SidebarDecorImage，保留实现以备恢复
 const appConfig = useAppConfig()
 const layoutStore = useLayoutStore()
 const searchStore = useSearchStore()
-// 新增弹窗写法
-const modalStore = useModalStore()
-const {
-	open: openShare,
-	close: closeShare,
-} = modalStore.use(() => h(LazyPopoverMyDialog, {
-	onClose: () => closeShare(),
-}), {
-	unique: true,
-	duration: 200,
-})
 
 // Sidebar 底部装饰图由 SidebarDecorImage 组件实现
 

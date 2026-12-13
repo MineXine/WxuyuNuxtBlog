@@ -1,39 +1,40 @@
 import antfu from '@antfu/eslint-config'
+import css from '@zinkawaii/eslint-config-css'
+import { defineConfig } from 'eslint/config'
 
 export default antfu({
-	// .github 下存放的是参考文档 / 废弃代码 / 预览示例，不参与 lint
-	// （其中的中文名 .md 会命中 jsonc 规则导致 ESLint 10 直接崩溃）
-	ignores: ['*.yaml', '.github/**'],
+	// docs 的代码示例不是源码；commentAdd.md 的长 Vue 代码块会触发 ESLint 10 Markdown 处理器崩溃
+	ignores: ['*.yaml', 'docs/**', 'content/posts/2025/12/commentAdd.md'],
 	stylistic: {
 		indent: 'tab',
 	},
 	pnpm: true,
-	// @keep-sorted
-	rules: {
-		'yaml/indent': ['error', 2],
+	jsonc: {
+		overrides: {
+			'jsonc/indent': ['error', 2],
+		},
 	},
-}, {
-	// vue/* 规则必须限定在 .vue 文件内：作为全局规则时，
-	// eslint-plugin-vue 10.8 在 md（含 MDC 组件语法）上会因缺少 document visitor 上下文而抛错
-	files: ['**/*.vue'],
 	// @keep-sorted
 	rules: {
 		'vue/block-lang': ['warn', {
 			script: { lang: ['ts', 'tsx'] },
-			style: { lang: ['scss'] },
+			style: { lang: ['css'], allowNoLang: true },
 		}],
 		'vue/enforce-style-attribute': ['warn', {
 			allow: ['scoped'],
 		}],
 		'vue/html-indent': ['error', 'tab', { baseIndent: 0 }],
+		'yaml/indent': ['error', 2],
+	},
+}, {
+	files: ['app/pages/**/*.vue'],
+	rules: {
+		'vue/valid-v-slot': 'off',
 	},
 }, {
 	files: ['**/*.json'],
 	ignores: ['content/**'],
 	rules: {
-		// jsonc/indent 必须限定在 JSON 文件内：作为全局规则时，
-		// eslint-plugin-jsonc 在 md / 非 JSON 文件上会抛错（ESLint 10）
-		'jsonc/indent': ['error', 2],
 		'style/eol-last': ['warn', 'never'],
 	},
 }, {
@@ -41,7 +42,17 @@ export default antfu({
 	// @keep-sorted
 	rules: {
 		'antfu/consistent-list-newline': 'off',
+		'e18e/prefer-includes': 'off',
 		'eqeqeq': 'off',
+		// MDC 的 YAML 参数和注释会被当成标题，文章也允许多个一级标题
+		'markdown/heading-increment': 'off',
+		// 保留文章中的占位链接、页内跳转和装饰性图标
+		'markdown/no-empty-links': 'off',
+		// MDC 的具名插槽（如 #tab1）会被误判为缺空格的 ATX 标题
+		'markdown/no-missing-atx-heading-space': 'off',
+		'markdown/no-missing-link-fragments': 'off',
+		'markdown/no-multiple-h1': 'off',
+		'markdown/require-alt-text': 'off',
 		'no-irregular-whitespace': 'off',
 		'no-sequences': 'off',
 		'prefer-arrow-callback': 'off',
@@ -51,5 +62,22 @@ export default antfu({
 		'style/quotes': 'off',
 		'style/semi': 'off',
 		'unicorn/prefer-includes': 'off',
+		'vue/block-lang': 'off',
 	},
-})
+}, {
+	// 文章中的 JSON 示例允许尾随逗号
+	files: ['content/**/*.json'],
+	rules: {
+		'jsonc/comma-dangle': ['warn', 'always'],
+	},
+}).append({
+	files: ['app/**/*.css'],
+	extends: defineConfig(css),
+	rules: {
+		'css/no-important': 'off',
+		'css-stylistic/indentation': ['error', 'tab'],
+	},
+}).setDefaultIgnores(prevs => [
+	...prevs,
+	'**/*.css',
+])

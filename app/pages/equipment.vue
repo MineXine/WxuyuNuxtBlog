@@ -1,11 +1,6 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
-import EquipmentCard from '~/components/equipment/EquipmentCard.vue'
-import { equipment } from '~/equipment'
-import { useLayoutStore } from '~/stores/layout'
-
-const layoutStore = useLayoutStore()
-layoutStore.setAside(['blog-stats', 'blog-tech', 'blog-log'])
+import { equipment } from '~/data/page/equipment'
 
 /** 去掉 HTML 标签，用于评论引用 */
 const HTML_TAG_RE = /<[^>]+>/g
@@ -41,6 +36,11 @@ const getCategoryCount = computed(() => (category: string) => {
 </script>
 
 <template>
+<template #aside>
+  <WidgetBlogStats />
+  <WidgetBlogTech />
+  <WidgetCommGroup />
+</template>
 <div id="icat-equipment">
 	<div class="equipment-category">
 		<!-- 顶部导航栏 -->
@@ -62,7 +62,7 @@ const getCategoryCount = computed(() => (category: string) => {
 		</div>
 		<!-- 设备展示区 -->
 		<div class="equipment-list">
-			<EquipmentCard
+			<PageEquipmentCard
 				v-for="(item, index) in filteredEquipment"
 				:key="item.name + index"
 				:item="item"

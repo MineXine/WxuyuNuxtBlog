@@ -34,15 +34,15 @@ const tip = computed(() => {
 
 <template>
 <UtilLink v-tip="tip" class="badge" :class="{ round }" :to="link">
-	<NuxtImg v-if="img" class="badge-icon" :src="img" alt="" densities="1x" />
+	<UtilImg v-if="img" class="badge-icon" :src="img" alt="" display-width="32" sizes="32px" />
 	<span class="badge-text">
 		<slot>{{ text }}</slot>
 	</span>
 </UtilLink>
 </template>
 
-<style lang="scss" scoped>
-// 对齐到基线，同时保持图片垂直居中
+<style scoped>
+/* 对齐到基线，同时保持图片垂直居中 */
 .badge {
 	display: inline-flex;
 	align-items: baseline;

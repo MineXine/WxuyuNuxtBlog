@@ -23,9 +23,7 @@ useSeoMeta({
   title: '追更历史',
 })
 
-const layoutStore = useLayoutStore()
 const appConfig = useAppConfig()
-layoutStore.setAside(['blog-stats', 'blog-tech', 'blog-log'])
 
 // 状态管理增强
 const route = useRoute()
@@ -98,6 +96,11 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <template #aside>
+    <WidgetBlogStats />
+    <WidgetBlogTech />
+    <WidgetCommGroup />
+  </template>
   <div class="banguimContainer">
     <!-- 导航栏保持原有结构 -->
     <div class="banguimNav">
@@ -142,7 +145,7 @@ onUnmounted(() => {
         :key="contentType "
       >
         <div class="banguimList" v-if="games.length > 0">
-          <BangumiCard
+          <PageBangumiCard
             v-for="game in games"
             :key="`${game.subject_id}-${contentType}`"
             :bangumi-collection-item="game"

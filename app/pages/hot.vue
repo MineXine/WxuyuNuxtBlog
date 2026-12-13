@@ -5,9 +5,6 @@ const ITEMS_PER_PAGE = 20
 
 useSeoMeta({ title: '热搜' })
 
-const layoutStore = useLayoutStore()
-layoutStore.setAside(['blog-stats', 'blog-tech', 'blog-log'])
-
 const appConfig = useAppConfig()
 
 // ── 卡片布局配置（默认 grid 竖向，可选 row 横向）──
@@ -99,6 +96,12 @@ const skeletonCount = computed(() => Math.min(ITEMS_PER_PAGE, Math.max(6, hotTot
 </script>
 
 <template>
+<template #aside>
+  <WidgetBlogStats />
+  <WidgetBlogTech />
+  <WidgetCommGroup />
+</template>
+
 <div class="hot-main">
 	<!-- tab 栏（circle 风格） -->
 	<div class="hot-tabs">
@@ -155,7 +158,7 @@ const skeletonCount = computed(() => Math.min(ITEMS_PER_PAGE, Math.max(6, hotTot
 	<!-- 卡片区域 -->
 	<div v-else class="hot-grid-container" :class="[{ 'is-row': hotLayout === 'row' && !featuredLayout, 'is-featured': featuredLayout }]">
 		<TransitionGroup name="hot-fade" tag="div" class="hot-grid">
-			<ShowcaseHotCard
+			<PageHotCard
 				v-for="(item, i) in pagedItems"
 				:key="item.id || i"
 				:item="item"
