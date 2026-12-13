@@ -55,6 +55,7 @@
     "pinia": "catalog:framework",
     "plain-shiki": "catalog:content",
     "radash": "^12.1.1",
+    "sass-embedded": "^1.109.0",
     "shiki": "catalog:content",
     "site-config-stack": "catalog:util",
     "temporal-polyfill": "catalog:util",
