@@ -210,7 +210,7 @@ useEventListener(carouselEl, 'wheel', (e) => {
 </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 /* ---- 字体 ---- */
 @font-face {
     font-family: '快看世界体';
