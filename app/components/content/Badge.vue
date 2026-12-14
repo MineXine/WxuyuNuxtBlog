@@ -34,7 +34,7 @@ const tip = computed(() => {
 
 <template>
 <UtilLink v-tip="tip" class="badge" :class="{ round }" :to="link">
-	<UtilImg v-if="img" class="badge-icon" :src="img" alt="" display-width="32" sizes="32px" />
+	<UtilImg v-if="img" class="badge-icon" :src="img" alt="" display-width="24" />
 	<span class="badge-text">
 		<slot>{{ text }}</slot>
 	</span>

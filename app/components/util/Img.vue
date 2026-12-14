@@ -19,6 +19,8 @@ export interface UtilImgProps {
 	format?: ImageFormat
 	/** 首屏关键图：立即加载并提高优先级 */
 	priority?: boolean
+	/** 在 head 中预加载（仅 LCP 图使用，避免多个 preload 互相争抢） */
+	preload?: boolean
 	loading?: 'lazy' | 'eager'
 }
 
@@ -79,6 +81,7 @@ const style = computed(() => ({
 	:style
 	:loading="priority ? 'eager' : loading ?? 'lazy'"
 	:fetchpriority="priority ? 'high' : undefined"
+	:preload="preload"
 	:referrerpolicy="mirror ? 'no-referrer' : undefined"
 	decoding="async"
 />

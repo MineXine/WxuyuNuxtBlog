@@ -47,7 +47,7 @@ useEventListener(carouselEl, 'wheel', (e) => {
 				:title="article.description"
 				:to="article.path"
 			>
-				<UtilImg class="cover" :src="article.image" :alt="compConf.showTitle ? '' : article.title" display-width="320" sizes="(max-width: 768px) 80vw, 28vw" />
+				<UtilImg class="cover" :src="article.image" :alt="compConf.showTitle ? '' : article.title" display-width="200" :priority="index === 0" />
 
 				<div v-if="compConf.showTitle" class="stable-info text-creative">
 					{{ article.title }}

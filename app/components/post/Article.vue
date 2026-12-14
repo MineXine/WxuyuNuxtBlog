@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import type { ArticleProps } from '~/types/article'
 
-const props = defineProps<{ useUpdated?: boolean } & ArticleProps>()
+const props = defineProps<{ useUpdated?: boolean, priority?: boolean } & ArticleProps>()
 
 const showAllDate = isTimeDiffSignificant(props.date, props.updated)
 </script>
 
 <template>
 <UtilLink class="article-card card upraise" :data-transition-key="path" data-transition-enter>
-	<UtilImg v-if="image" class="article-cover" :src="image" :alt="title" display-width="480" sizes="(max-width: 528px) 100vw, 40vw" />
+	<UtilImg v-if="image" class="article-cover" :src="image" :alt="title" display-width="320" :priority="priority" :preload="priority" />
 	<article>
 		<h2 class="article-title text-creative">
 			{{ title }}

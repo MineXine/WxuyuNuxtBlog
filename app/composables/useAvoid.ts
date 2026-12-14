@@ -1,45 +1,67 @@
-import type { UseElementBoundingReturn } from '@vueuse/core'
-
 export type AvoidTarget = Ref<HTMLElement | null | undefined>
+
+interface AvoidBounds {
+	top: number
+	bottom: number
+	left: number
+	right: number
+}
+
+function readBounds(element: HTMLElement): AvoidBounds {
+	const { top, bottom, left, right } = element.getBoundingClientRect()
+	return { top, bottom, left, right }
+}
 
 export function useAvoidTransform(
 	originRef: AvoidTarget,
 	targets: Ref<AvoidTarget[]>,
 ) {
-	const targetBounds = shallowRef<UseElementBoundingReturn[]>([])
-	// 测量未参与位移动画的外层容器。
-	const originBounds = useElementBounding(originRef, { windowResize: false, windowScroll: false })
+	const originBounds = shallowRef<AvoidBounds>()
+	const targetBounds = shallowRef<AvoidBounds[]>([])
+	let frame = 0
 
-	function update() {
-		originBounds.update()
-		targetBounds.value.forEach(bounds => bounds.update())
+	// 所有布局读取集中到下一帧，避免水合/目标变更后同步触发布局计算。
+	function measure() {
+		frame = 0
+		const origin = originRef.value
+		originBounds.value = origin ? readBounds(origin) : undefined
+		targetBounds.value = targets.value
+			.map(target => target.value)
+			.filter((element): element is HTMLElement => Boolean(element))
+			.map(readBounds)
 	}
 
-	useEventListener('resize', update)
-	useEventListener('scroll', update, { capture: true, passive: true })
-	if (import.meta.client)
-		useEventListener(window.visualViewport, ['resize', 'scroll'], update, { passive: true })
+	function scheduleMeasure() {
+		if (!import.meta.client || frame)
+			return
+		frame = window.requestAnimationFrame(measure)
+	}
 
-	watch(() => targets.value.map(target => target.value), (_elements, _previous, onCleanup) => {
-		// 新页面提交后测量目标；移除目标时一并释放其监听器。
-		const scope = effectScope()
-		onCleanup(() => scope.stop())
-		targetBounds.value = scope.run(() => targets.value.map(target => useElementBounding(target, { windowResize: false, windowScroll: false }))) ?? []
-		update()
-	}, { immediate: true, flush: 'post' })
+	useEventListener('resize', scheduleMeasure)
+	useEventListener('scroll', scheduleMeasure, { capture: true, passive: true })
+	if (import.meta.client)
+		useEventListener(window.visualViewport, ['resize', 'scroll'], scheduleMeasure, { passive: true })
+
+	watch(() => targets.value.map(target => target.value), scheduleMeasure, { immediate: true, flush: 'post' })
+
+	onMounted(scheduleMeasure)
+	onBeforeUnmount(() => {
+		if (frame)
+			window.cancelAnimationFrame(frame)
+	})
 
 	const transform = computed(() => {
-		if (!originRef.value)
+		const origin = originBounds.value
+		if (!originRef.value || !origin)
 			return ''
-		const { bottom: originBottom, left: originLeft, right: originRight, top: originTop } = originBounds
 
 		const shifts = targetBounds.value
-			.filter(({ top, bottom, left, right }) => {
-				const hasHOverlap = originLeft.value < right.value && originRight.value > left.value
-				const hasVOverlap = top.value < originBottom.value && bottom.value > originTop.value
+			.filter((target) => {
+				const hasHOverlap = origin.left < target.right && origin.right > target.left
+				const hasVOverlap = target.top < origin.bottom && target.bottom > origin.top
 				return hasHOverlap && hasVOverlap
 			})
-			.map(({ top }) => originBottom.value - top.value)
+			.map(target => origin.bottom - target.top)
 
 		const maxShift = Math.max(...shifts)
 		return maxShift > 0 ? `translateY(-${maxShift + 16}px)` : ''

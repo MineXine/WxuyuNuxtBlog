@@ -66,6 +66,15 @@ export default defineNuxtConfig({
 
 	// @keep-sorted
 	experimental: {
+		// 首屏不按视口批量预取文章 payload/路由 chunk，改为悬停或聚焦时再预取
+		defaults: {
+			nuxtLink: {
+				prefetchOn: {
+					visibility: false,
+					interaction: true,
+				},
+			},
+		},
 		extractAsyncDataHandlers: true,
 		typescriptPlugin: true,
 	},

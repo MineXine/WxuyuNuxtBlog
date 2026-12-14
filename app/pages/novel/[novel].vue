@@ -74,8 +74,7 @@ function closeEntry() {
 				class="novel-header-img"
 				:src="detail.image"
 				:alt="detail.title"
-				display-width="160"
-				sizes="160px"
+				display-width="120"
 			/>
 			<span v-else class="novel-header-mark text-creative">{{ detail.title.slice(0, 1) }}</span>
 		</div>
@@ -129,11 +128,11 @@ function closeEntry() {
 				<h2 class="chapter-title text-creative">
 					{{ activeChapter.title }}
 				</h2>
-			<p v-if="activeChapter.description" class="chapter-desc">
-				{{ activeChapter.description }}
-			</p>
-			<UtilDate v-if="activeChapter.date" class="chapter-date" :date="activeChapter.date" />
-		</header>
+				<p v-if="activeChapter.description" class="chapter-desc">
+					{{ activeChapter.description }}
+				</p>
+				<UtilDate v-if="activeChapter.date" class="chapter-date" :date="activeChapter.date" />
+			</header>
 
 			<ContentRenderer
 				v-if="chapterIntro"
