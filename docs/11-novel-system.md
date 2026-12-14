@@ -218,7 +218,7 @@ date: 2026-12-01
 | EdgeOne Makers | `pnpm generate` | `dist` | `edgeone.json` 仅处理 headers / redirects |
 
 - 小说页没有任何服务端 API，部署后不依赖 Node 运行时。
-- 图片走 `docs/10-images.md` 的运行时缩放链路，同样不依赖服务端。
+- 图片走 `docs/10-images.md` 的构建期 IPX 管线：`UtilImg` 生成 `_ipx` 变体，运行时同样不依赖服务端。
 - 如果之后把 `entry` 改成独立路由（`/novel/[novel]/[...entry]`），必须同步扩展预渲染列表，否则深层链接会 404。
 
 ---

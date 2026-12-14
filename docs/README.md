@@ -35,7 +35,7 @@
 | [`07-content-mdc.md`](./07-content-mdc.md) | MDC 组件、Prose 覆盖、`meta-*` 插槽、demo 代码块 | 写文章组件 |
 | [`08-refactoring-playbook.md`](./08-refactoring-playbook.md) | 坏味道识别、拆分决策树、七步流程、回归清单 | 动别人的组件之前 |
 | [`09-recipes.md`](./09-recipes.md) | 可直接复制的文件骨架 | 开工第一分钟 |
-| [`10-images.md`](./10-images.md) | 运行时图片缩放、`UtilImg` API、各组件显示尺寸、静态部署 | 加图片或改图片布局 |
+| [`10-images.md`](./10-images.md) | 构建期 IPX 图片管线、`UtilImg` API、各组件显示尺寸、静态部署 | 加图片或改图片布局 |
 | [`11-novel-system.md`](./11-novel-system.md) | 小说目录结构、集合 schema、筛选与预渲染、部署 | 维护小说内容 |
 | [`12-git-commit-conventions.md`](./12-git-commit-conventions.md) | 主干提交类型、scope、正文、破坏性变更与发布规范 | 写 commit / 建 PR |
 
@@ -177,7 +177,7 @@ const props = withDefaults(defineProps<{
 | **DOM 契约** | 被全局 CSS、动画插件、View Transition 依赖的 class / data 属性 / id |
 | **水合** | 服务端 HTML 与客户端 VNode 对齐；不一致会重建 DOM，导致动画闪跳 |
 | **过渡标记** | `data-transition-enter`、`data-transition-key`、`data-article-transition` 等驱动页面转场的钩子 |
-| **运行时缩放** | `UtilImg` 按 `display-width` 生成 1x / 1.5x / 2x URL，由图片服务按 `w` 参数缩放，见 `10-images.md` |
+| **IPX 图片管线** | `UtilImg` 按 `display-width` 在构建期生成 `dist/_ipx` 的 1x / 1.5x / 2x 变体，运行时直接复用，见 `10-images.md` |
 | **小说集合** | `content/novel` 下的独立 `novel` collection：英文文件夹做 slug，`index.md` 的 `title` 做中文展示名 |
 
 ---

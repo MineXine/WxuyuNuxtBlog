@@ -169,12 +169,12 @@
 
 | 组件 | 用途 | 特点 |
 | --- | --- | --- |
-| `NuxtImg` | 文章封面、Logo、友链头像 | 走 `@nuxt/image` 优化，需要 `densities` |
-| `UtilImg` | 需要 `mirror` / `filter` / 尺寸约束 | 封装 `#build/mdc-image-component`，处理 baseURL |
+| `UtilImg` | 站点图片统一入口 | 站内图走 `NuxtImg` + 构建期 `ipxStatic`，外链/镜像图回退原生 `<img>`；按 `display-width` 生成 1x / 1.5x / 2x |
+| `NuxtImg` | 底层图片组件 | 一般不直接使用；需要 IPX 能力时优先经 `UtilImg`，避免裸 `sizes` 产生 `0w` |
 | `Pic` | Markdown 里的 `::pic` | 图注 + 灯箱放大 |
 
 ```vue
-<NuxtImg class="article-cover" :src="image" :alt="title" />
+<UtilImg class="article-cover" :src="image" :alt="title" display-width="480" />
 <Pic src="/a.png" caption="图注" width="800" />
 ```
 

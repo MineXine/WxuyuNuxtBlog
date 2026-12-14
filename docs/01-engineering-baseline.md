@@ -188,11 +188,11 @@ import test from 'node:test'
 | 约束 | 影响 |
 | --- | --- |
 | SSG（`nuxt generate`） | 所有数据必须在构建期可解析；`useFetch('/api/stats')` 依赖 `routeRules` 预渲染 |
-| `routeRules` 预渲染 `/api/stats`、`/atom.xml`、`/subscriptions.opml` | 新增同类端点必须登记，否则线上 404 |
+| `routeRules` 预渲染 `/api/stats`、`/api/recent-comments`、`/atom.xml`、`/subscriptions.opml` | 新增同类端点必须登记，否则线上 404 |
 | `autoSubfolderIndex` 在部分平台关闭 | 路径末尾斜杠被 `normalizeContentPath` 归一化，**不要自己再写一套去斜杠逻辑** |
 | `experimental.extractAsyncDataHandlers` | `useAsyncData` 的 handler 应写成自包含表达式，不依赖 setup 作用域的可变状态 |
 | `app.baseURL` 可能非 `/` | 站内绝对路径必须经 `UtilImg` 或 `joinURL` 处理 |
-| 图片 provider 在 Netlify 下禁用 | 不要假设 `NuxtImg` 一定能优化外链图 |
+| 图片走构建期 `ipxStatic` | 部署必须保留 `dist/_ipx`；外链/镜像图绕过 IPX 直出，不要假设所有图都有变体 |
 
 ---
 
