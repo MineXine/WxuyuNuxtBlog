@@ -1,85 +1,79 @@
-# 10 · 运行时图片缩放
+# 10 · 构建期 IPX 图片管线
 
-> 目标：组件声明「我显示多大」，图片就按这个尺寸取，**不预先导出多套图，也不为新图重新构建**。
-> 约束：必须同时跑在 Vercel 与 EdgeOne Makers 的**静态部署**上，不能依赖 Node 服务端。
+> 目标：组件声明「我显示多大」，构建期由 Nuxt Image 生成 `_ipx` 变体，运行时浏览器直接复用构建产物，不再请求外部缩放服务。
+> 约束：必须同时跑在 Vercel 与 EdgeOne Makers 的**静态部署**上，不能依赖 Node 运行时。
 
 ---
 
-## 1. 为什么不用 `@nuxt/image` 的默认链路
+## 1. 方案选择
 
-| 方案 | 问题 |
+| 方案 | 结论 |
 | --- | --- |
-| IPX（Nuxt Image 默认） | 需要 Node 运行时；`nuxt generate` 后没有 `/_ipx` 端点 |
+| `ipxStatic`（当前方案） | 构建期生成 `/_ipx/w_xxx/...` 静态文件，运行时零服务端依赖，保留构建产物即可部署到静态托管 |
+| `ipx` 运行时 | 需要 Node 服务端；`nuxt generate` 后没有 `/_ipx` 端点，不可用 |
+| `wsrv` 等外部缩放服务 | 依赖第三方可用性，站内图片也需要公网回源；只保留给外链/镜像图回退 |
 | Vercel Image Optimization | 只在 Vercel 生效，EdgeOne 没有对应端点，不可移植 |
-| 构建期生成多尺寸 | 新增图片要重新构建；尺寸组合爆炸 |
 | CSS 缩放原图 | 小卡片也下载 4K 图，流量与解码都浪费 |
 
-所以本项目把「缩放」放到**一个可替换的 URL 服务**上，构建只产出原图地址，浏览器按 `srcset` 选择宽度。
+因此站内图片统一走 **Nuxt Image `ipxStatic`**：构建产物里保留 `_ipx` 目录，页面里的 `<img>` 直接指向这些文件。
 
 ---
 
 ## 2. 工作链路
 
 ```
-Vite / public 产出图片 URL（hashed 或站内路径）
+public/image/... 原图
         ↓
-组件声明 display-width / sizes
+UtilImg（内部 NuxtImg）声明 displayWidth
         ↓
-UtilImg 生成 1x / 1.5x / 2x 三个 URL（带 w 参数）
+pnpm generate（生产环境 provider: ipxStatic）
         ↓
-浏览器按 sizes + DPR 选一个写进 srcset
+dist/_ipx/w_<宽度>/image/... 静态变体
         ↓
-图片服务按 w 缩放，首次生成后缓存
+<img srcset="... 1x, ... 1.5x, ... 2x">
 ```
 
 关键点：
 
-- 缩放发生在**请求时**，所以新增图片不需要重新生成任何尺寸。
-- 组件只声明**显示宽度**，不关心主题、设备、DPR。
-- 图片 URL 是**内容寻址**的（构建后带 hash），缓存不会串图。
+- 同一张图按组件 `displayWidth` 生成 **1x / 1.5x / 2x** 三档，例如 `48 -> 48/72/96`、`480 -> 480/720/960`。
+- 变体在**构建期**生成一次；运行时浏览器按 `srcset` 与设备像素比选择，不再触发服务端或远程缩放。
+- 构建产物 `_ipx` 必须原样部署，不能被 SPA fallback 或清理脚本删掉。
+- 外链图片（头像、友链图标等）无法被 IPX 读取，保留原图 `<img>`；`og:image` 等 SEO 字段继续使用原始绝对地址。
 
 ---
 
 ## 3. 配置
 
+`nuxt.config.ts`：
+
+```ts
+image: {
+	// 站内图片在构建期生成 _ipx 变体，运行时直接复用，不再请求外部缩放服务
+	densities: [1, 1.5, 2],
+	provider: env.NODE_ENV === 'production' ? 'ipxStatic' : 'ipx',
+},
+```
+
 `app/app.config.ts`：
 
 ```ts
 image: {
-	/** none：原图直出；wsrv：公共图片服务；custom：自建端点 */
-	provider: 'wsrv' as 'none' | 'wsrv' | 'custom',
-	/** custom 端点，接收 url / w / fit / q / format 查询参数 */
-	customBase: '',
-	/** 站内相对路径转绝对 URL 时使用的地址，留空则取 blogConfig.url */
-	baseUrl: '',
-	/** 开发环境是否也走远程缩放；默认关闭，避免本地新图在线上尚不存在时 404 */
-	devTransform: false,
+	/** ipx：使用 Nuxt Image 构建产物；none：原图直出；wsrv/custom：旧运行时方案 */
+	provider: 'ipx' as 'none' | 'ipx' | 'wsrv' | 'custom',
 	quality: 78,
 	widths: [240, 320, 480, 640, 800, 960, 1280, 1600, 1920],
 	maxWidth: 2048,
 },
 ```
 
-| 字段 | 说明 |
+| 配置 | 作用 |
 | --- | --- |
-| `provider` | `none` 完全不改写 URL；`wsrv` 使用 `https://wsrv.nl/`；`custom` 使用 `customBase` |
-| `customBase` | 自建缩放端点，例如 `https://img.example.com/resize` 或同源 `/_image` |
-| `baseUrl` | 站内 `/cover.png` 需要转成绝对地址才能被外部服务抓取；默认用 `blogConfig.url` |
-| `devTransform` | 开发环境是否也走远程缩放；默认 `false`，直接用原图，避免新图尚未上线时 404 |
-| `quality` | 默认 78；可在组件上用 `quality` 覆盖 |
-| `widths` | 未声明 `display-width` 时的候选宽度 |
-| `maxWidth` | 任何请求的宽度上限 |
+| `nuxt.config.ts -> image.provider` | 生产 `ipxStatic` 生成静态文件；开发 `ipx` 走本地服务 |
+| `nuxt.config.ts -> image.densities` | 1x / 1.5x / 2x 三档 |
+| `appConfig.image.provider` | `UtilImg` 用它判断是否走 IPX；`none` 时回退原生 `<img>` |
+| `appConfig.image.quality` | 保留给旧方案/兼容代码，IPX 分支使用 `UtilImg` 的 `quality` prop 或 Nuxt 默认值 |
 
-### provider 选择
-
-| 场景 | 建议 |
-| --- | --- |
-| 公开站点，图片可被第三方读取 | `wsrv`（默认，仓库已在用 wsrv 处理头像） |
-| 图片在私有存储 / 需要签名 | `custom`，指向自己的缩放端点或 CDN |
-| 只做本地预览、不想外发请求 | `none`（此时 `srcset` 为空，浏览器用原图） |
-
-`custom` 端点收到的查询参数固定为：`url`、`w`、`h`（可选）、`fit`、`q`、`format`。
-自建端点只要按这些参数返回图片即可，Vercel Function、EdgeOne Edge Function、Cloudflare Worker、imgproxy 都能实现。
+> **注意**：不要把裸 `sizes="28vw"` 直接传给 `NuxtImg`。当前 `@nuxt/image` 的 `parseSizes` 会把裸长度解析成 `0w` srcset，因此 `UtilImg` 只用 `displayWidth` + densities 生成 x 描述符；`sizes` prop 仅为兼容旧调用保留。
 
 ---
 
@@ -87,35 +81,35 @@ image: {
 
 ```vue
 <UtilImg
-	src="/cover.webp"
+	src="/image/PostCover/example.avif"
 	alt="封面"
 	display-width="480"
-	sizes="(max-width: 528px) 100vw, 40vw"
 />
 ```
 
 | Prop | 类型 | 作用 |
 | --- | --- | --- |
-| `src` | `string` | 必填；支持站内路径、`http(s)`、已构建的 hashed 资源 |
+| `src` | `string` | 必填；站内 `/image/...` 走 IPX，`http(s)` 外链走原图 |
 | `alt` | `string` | 默认 `''`；装饰图必须显式空字符串 |
 | `display-width` | `number \| string` | **1x 显示宽度（CSS px）**，生成 1x / 1.5x / 2x 三档 |
-| `sizes` | `string` | 原生 `sizes`，告诉浏览器不同视口下的显示宽度 |
-| `width` / `height` | `number \| string` | 兼容旧用法：尺寸上限；两者都传时输出 `aspect-ratio` 防抖动 |
-| `fit` | `'inside' \| 'cover'` | 服务端缩放方式，默认 `inside`（等比缩放，裁切交给 CSS） |
-| `quality` | `number` | 覆盖全局质量 |
-| `format` | `'webp' \| 'avif' \| 'auto'` | 默认 `webp` |
+| `width` / `height` | `number \| string` | 原始尺寸约束；`display-width` 缺省时用 `width`，两者都传时输出 `aspect-ratio` |
+| `fit` / `quality` / `format` | `ImageFit` / `number` / `ImageFormat` | 透传给 Nuxt Image 的缩放参数（`format: 'auto'` 时不下发格式） |
 | `priority` | `boolean` | 首屏关键图：`loading="eager"` + `fetchpriority="high"` |
-| `mirror` | `ImgService` | 旧版镜像服务，在缩放前拼接 |
+| `mirror` | `ImgService` | 旧版镜像服务，走原生 `<img>` 回退 |
 | `filter` | `string` | 直接写到 `style.filter` |
+| `densities` | `string` | 兼容旧用法；未传时使用 `1x 1.5x 2x` |
+| `sizes` | `string` | 兼容旧组件调用；**不参与 IPX srcset 计算** |
 
-渲染结果示例：
+渲染结果示例（`display-width="480"`）：
 
 ```html
 <img
-  src="https://wsrv.nl/?url=...&w=480&fit=inside&q=78&output=webp"
-  srcset="...w=480 480w, ...w=720 720w, ...w=960 960w"
-  sizes="(max-width: 528px) 100vw, 40vw"
-  loading="lazy" decoding="async"
+  width="480"
+  data-nuxt-img
+  src="/_ipx/w_480/image/PostCover/example.avif"
+  srcset="/_ipx/w_480/... 1x, /_ipx/w_720/... 1.5x, /_ipx/w_960/... 2x"
+  loading="lazy"
+  decoding="async"
 >
 ```
 
@@ -123,24 +117,31 @@ image: {
 
 ## 5. 各组件声明的显示尺寸
 
-改组件布局时，**同步改这里的数值**，否则会取到过大或过小的图。
+改组件布局时，**同步改这里的数值**；否则构建出的档位会偏大或偏小。
 
-| 组件 | `display-width` | `sizes` | 依据 |
-| --- | --- | --- | --- |
-| `post/Article.vue` 封面 | 480 | `(max-width: 528px) 100vw, 40vw` | 卡片封面占 40%，移动端通栏 |
-| `post/Slide.vue` 封面 | 320 | `(max-width: 768px) 80vw, 28vw` | 轮播卡最小 12rem，桌面约 28% |
-| `blog/BlogHeader` Logo | 48 | `48px` | `height: 3em` |
-| `blog/BlogWidget` 背景图 | 280 | `280px` | 右栏宽度 |
-| `content/Badge` 图标 | 32 | `32px` | `height: 1.6em` |
-| `content/LinkCard` 图标 | 80 | `80px` | `height: 3rem`，`max-width: 5rem` |
-| `content/LinkBanner` 横幅 | 528 | `(max-width: 768px) 100vw, 528px` | 文章内最大宽度 |
-| `content/FeedCard` 头像 | 40 | `40px` | `2.5rem` |
-| `content/FeedCard` 站点图标 | 24 | `24px` | `1.5rem` |
-| `content/Pic` 正文图 | `width` 或 720 | `(max-width: 768px) 100vw, 720px` | 正文列宽 |
-| `novel/NovelCard` 封面 | 160 | `(max-width: 528px) 30vw, 160px` | 列表卡封面 |
-| `novel/[novel]` 页头封面 | 160 | `160px` | 页头封面 |
+| 组件 | `display-width` | 依据 |
+| --- | --- | --- |
+| `post/Article.vue` 封面 | 480 | 文章卡片封面 |
+| `post/Slide.vue` 封面 | 320 | 轮播卡 |
+| `blog/BlogHeader` Logo | 48 | `height: 3em` |
+| `blog/BlogWidget` 背景图 | 280 | 右栏宽度 |
+| `content/Badge` 图标 | 32 | `height: 1.6em` |
+| `content/LinkCard` 图标 | 80 | `height: 3rem`，`max-width: 5rem` |
+| `content/LinkBanner` 横幅 | 528 | 文章内最大宽度 |
+| `content/FeedCard` 头像 | 40 | `2.5rem` |
+| `content/FeedCard` 站点图标 | 24 | `1.5rem` |
+| `content/Pic` 正文图 | `width` 或 720 | 正文列宽 |
+| `novel/NovelCard` 封面 | 160 | 列表卡封面 |
+| `novel/[novel]` 页头封面 | 160 | 页头封面 |
+| `page/Bangumi/Card` 封面 | 150 | 番剧卡封面 |
+| `page/Circle/Card` 头像 | 24 | 卡片底部头像 |
+| `page/Circle/FilterBar` 头像 | 18 | 筛选下拉项 |
+| `page/equipment/Card` 设备图 | 480 | 设备卡大图 |
+| `page/equipment/Card` 品牌 Logo | 24 | `height: 1.1rem` |
+| `pages/hot.vue` 平台图标 | 20 | 20px 图标 |
+| `UtilImg` 未声明宽度兜底 | 720 | 避免拉 4K 原图 |
 
-新增图片组件时，必须回答两个问题：**1x 显示多宽？在不同视口下占多宽？** 答不上来就先别写 `<img>`。
+新增图片组件时，必须回答：**1x 显示多宽？** 答不上来就先别写 `<img>`，也不要直接写裸 `<img>`。
 
 ---
 
@@ -148,37 +149,31 @@ image: {
 
 ### 通用
 
-1. `blog.config.ts` 的 `url` 必须是**线上真实地址**。站内相对图片会被拼成绝对 URL 再交给缩放服务。
-2. 构建命令 `pnpm generate`，输出目录 `dist`。
-3. 缩放请求由浏览器直接发往 `wsrv.nl` 或 `customBase`，不经过站点服务器，静态托管即可。
-4. 不需要 CORS 配置：`<img>` 不受同源策略限制。
+1. 构建命令 `pnpm generate`，输出目录 `dist`（指向 `.output/public`）。
+2. 构建会同时产出 `.output/public/_ipx`；部署时必须完整保留该目录。
+3. `_ipx` 属于构建产物，已被 `.gitignore` 忽略，不要提交到仓库。
+4. 静态服务器需要为图片返回正确 MIME（`.avif` / `.webp` / 原图后缀）；Vercel、EdgeOne 默认满足。
+5. 不要为 `/_ipx/*` 配置 SPA fallback 到 `200.html`，否则变体会返回 HTML。
 
 ### Vercel
 
 - Framework 选 Nuxt 或 Other，Build Command `pnpm generate`，Output Directory `dist`。
-- 若使用自建端点，`customBase` 填该端点的公网地址即可；不要依赖 Vercel 私有图片优化端点，它在非 Next 项目中不保证存在。
+- 纯静态项目，不需要 Serverless Function 处理图片。
+- 构建日志里应能看到 `/_ipx/w_...` 预渲染记录；若没有，检查 `env.NODE_ENV` 是否为 `production`。
 
 ### EdgeOne Makers
 
 - 同样按静态站点部署，Build Command `pnpm generate`，Output Directory `dist`。
-- `edgeone.json` 只负责 headers / redirects，与图片链路无关；除非新增 API 路径，不需要改。
-- 若图片存放在腾讯云 COS 并开启图片处理，把 `customBase` 指向 COS 的图片处理地址，并把参数名差异在自定义端点里转译。
+- `edgeone.json` 只负责 headers / redirects，与图片链路无关；无需为 `_ipx` 增加规则。
 
 ### 缓存
 
-- `wsrv` 与大多数 CDN 会按完整 URL 缓存；`w` 不同即不同缓存键。
-- 图片内容变化时，Vite 会产出新的 hash 文件名，URL 变化，缓存自动失效。
-- 不要给缩放 URL 再加随机查询参数，否则缓存永远不命中。
+- `_ipx/w_480/...`、`_ipx/w_720/...` 是独立静态文件路径，天然可作为 CDN 缓存键。
+- 图片内容变化后需要重新构建，生成新的 `_ipx` 文件；不要在 URL 上追加随机参数。
 
 ---
 
 ## 7. 验收
-
-**开发期**
-
-1. DevTools → Network，筛选 `Img`，确认请求带 `w=...` 且同一张图出现 1–3 个不同 `w`。
-2. 切换设备像素比（DevTools 设备栏），确认浏览器选择了更大的候选。
-3. 关闭 JS，图片仍显示（`src` 是有效 URL）。
 
 **构建期**
 
@@ -186,16 +181,18 @@ image: {
 pnpm generate
 ```
 
-检查 `dist` 中某个页面 HTML：
+检查：
 
-- `<img>` 有 `srcset` 与 `sizes`；
-- `src` 不是 `undefined`；
-- 没有把 `http://localhost` 写进图片 URL。
+- `dist/_ipx` 存在且有文件，例如 `find dist/_ipx -type f | wc -l`。
+- 页面 HTML 中本地图片是 `/_ipx/w_...`，没有 `src="/image/..."` 直连。
+- `srcset` 是 `1x / 1.5x / 2x`，没有 `0w`。
+- `dist/api/recent-comments`、`dist/api/stats` 等预渲染 API 仍存在（控制台依赖）。
 
-**性能**
+**浏览器**
 
-- Lighthouse 的 `Properly size images` 不应再报大图；
-- CLS 不因图片加载而抖动（有宽高比或固定容器）。
+1. DevTools → Network，筛选 `Img`，确认本地图从 `/_ipx/` 加载且无 404。
+2. 切换 DPR，确认浏览器选择了对应密度的变体。
+3. 检查 `document.images` 中 `complete && naturalWidth === 0` 的破图数量为 0。
 
 ---
 
@@ -203,12 +200,12 @@ pnpm generate
 
 | 限制 | 说明 |
 | --- | --- |
-| 依赖第三方可用性 | 服务不可用时会回退原图，但失去缩放收益；关键站点建议自建 `custom` 端点 |
-| 缩放失败回退 | `UtilImg` 监听 `error`，首次失败后改用原图并移除 `srcset`，只回退一次 |
-| 私有图片不可用 | 公共缩放服务无法访问鉴权资源，必须用 `custom` + 签名 |
-| `data:` / `blob:` 直出 | 这类 URL 不经过缩放，避免服务抓取失败 |
-| 绝对地址依赖 `blog.config.url` | 生产构建时站内相对路径会被拼成该域名；开发环境默认直出原图 |
-| 不做服务端裁切 | 默认 `inside`，裁切由 CSS `object-fit` 完成，避免不同尺寸裁出不同构图 |
+| 需要构建 | 新增站内图片或修改 `displayWidth` 后必须重新 `pnpm generate`，不会在运行时补生成 |
+| 只处理站内图 | 外链头像、友链图标、`og:image` 不走 IPX；`mirror` 图保留原生 `<img>` |
+| `sizes` 不参与 IPX | 为规避 `0w` srcset，当前只用 `displayWidth` 密度档位；需要视口响应式时先修 `parseSizes` 或改用自定义 sizes 数组 |
+| 变体数量 | 每个显示宽度产生 3 个文件，大图（如 720/1080/1440）会增大构建产物，需按实际显示尺寸收敛 |
+| ICO | 依赖 `patches/ipx.patch` 让 Sharp 跳过 ICO 处理 |
+| 构建产物 | `_ipx` 在 `dist` / `.output/public` 下，不提交 Git；清理 `dist` 会一并删除 |
 
 ---
 
@@ -216,7 +213,10 @@ pnpm generate
 
 | 文件 | 职责 |
 | --- | --- |
-| `app/types/image.ts` | 配置与选项类型 |
-| `app/utils/img.ts` | `getImageWidths`、`getImageTransformUrl`、`getImageSrcSet` |
-| `app/components/util/Img.vue` | `UtilImg` 组件 |
-| `app/app.config.ts` | 全局图片配置 |
+| `nuxt.config.ts` | `ipxStatic` / `ipx` provider 与 densities |
+| `app/app.config.ts` | `image.provider` 模式开关与兼容配置 |
+| `app/types/image.ts` | 图片类型定义 |
+| `app/components/util/Img.vue` | `UtilImg`：站内 `NuxtImg` + 外链原生 `<img>` |
+| `app/utils/img.ts` | 旧运行时方案的 URL/srcset 工具，保留给兼容代码 |
+| `app/components/content/Pic.vue` | Markdown 正文图与灯箱 |
+| `app/components/page/equipment/Card.vue` | 设备大图、品牌 Logo 的 `UtilImg` 迁移示例 |
