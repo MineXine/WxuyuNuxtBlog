@@ -154,7 +154,13 @@ function onTagWheel(e: WheelEvent) {
 <template>
   <div class="bgmInfoMainCard card-layout-horizontal">
     <div class="bgmInfoImageWarrper card-image-landscape">
-      <NuxtImg :src="bangumiCollectionItem.subject?.images.common" :alt="bangumiCollectionItem.subject.name" class="banguimImage"/>
+      <UtilImg
+        :src="bangumiCollectionItem.subject?.images.common || ''"
+        :alt="bangumiCollectionItem.subject.name"
+        class="banguimImage"
+        display-width="150"
+        sizes="(max-width: 768px) 100vw, 150px"
+      />
     </div>
     <div class="bgmInfoConnect">
       <section class="bgmInfoMainSection">

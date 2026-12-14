@@ -81,11 +81,12 @@ const tags = computed(() => {
 <template>
 <article class="equipment-card">
 	<div v-if="showImage" class="equipment-image">
-		<img
+		<UtilImg
 			:src="item.image"
 			:alt="item.name"
-			loading="lazy"
-		>
+			display-width="480"
+			sizes="100%"
+		/>
 	</div>
 	<div class="equipment-content">
 		<div class="equipment-header">
@@ -101,12 +102,14 @@ const tags = computed(() => {
 			</div>
 		</div>
 		<div v-if="showBrand && item.brand?.name" class="card-brand">
-			<img
+			<UtilImg
 				v-if="item.brand.logo"
 				class="card-brand-logo"
 				:src="item.brand.logo"
 				:alt="item.brand.name"
-			>
+				display-width="24"
+				sizes="24px"
+			/>
 			<i v-else-if="item.brand.icon" :class="item.brand.icon" />
 			<span class="card-brand-name">{{ item.brand.name }}</span>
 		</div>

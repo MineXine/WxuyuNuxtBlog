@@ -6,6 +6,12 @@ import { useRoute } from 'vue-router'
 const appConfig = useAppConfig()
 const layoutStore = useLayoutStore()
 const searchStore = useSearchStore()
+const { openConsole } = useConsole()
+
+function openConsoleFromSidebar() {
+	layoutStore.close()
+	openConsole()
+}
 
 // Sidebar 底部装饰图由 SidebarDecorImage 组件实现
 
@@ -114,6 +120,10 @@ watch(() => route.path, openActiveMenus, { immediate: true })
 	</nav>
 
 	<footer class="sidebar-footer">
+		<button class="sidebar-console-trigger" type="button" @click="openConsoleFromSidebar">
+			<Icon name="ph:sliders-horizontal-bold" />
+			<span>控制台</span>
+		</button>
 		<BlogThemeToggle alt="Input Themes Toggle" />
 		<ZIconNavList :list="appConfig.footer.iconNav" />
 	</footer>
@@ -283,6 +293,32 @@ watch(() => route.path, openActiveMenus, { immediate: true })
 	}
 }
 
+.sidebar-console-trigger {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45em;
+	width: 100%;
+	padding: 0.55em 0.8em;
+	color: var(--c-text-2);
+	font: inherit;
+	background: var(--c-bg-soft);
+	border: 1px solid var(--c-border);
+	border-radius: 0.5em;
+	cursor: pointer;
+	transition:
+		color 0.2s,
+		background 0.2s,
+		border-color 0.2s;
+
+	&:hover,
+	&:focus-visible {
+		color: var(--c-text);
+		background: var(--c-primary-soft);
+		border-color: var(--c-primary);
+	}
+}
+
 .sidebar-footer {
 	--gap: clamp(0.5rem, 3vh, 1rem);
 	position: relative;
@@ -303,7 +339,7 @@ watch(() => route.path, openActiveMenus, { immediate: true })
 		padding: 2px;
 		width: -moz-fit-content;
 		width: fit-content;
-		
+
 		button {
 			background-color: transparent;
 			border: none;

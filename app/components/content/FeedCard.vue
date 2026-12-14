@@ -47,8 +47,8 @@ function getInspectStyle(src: string): CSSProperties {
 		<div class="avatar" :title="feed ? undefined : '无订阅源'">
 			<ClientOnly v-if="isInspect">
 				<span style="position: absolute; left: 100%; white-space: nowrap;" v-text="title" />
-				<NuxtImg :src="icon" :title="icon" :style="getInspectStyle(icon)" />
-				<NuxtImg :src="avatar" :title="avatar" :style="getInspectStyle(avatar)" />
+				<img :src="icon" :title="icon" :style="getInspectStyle(icon)" alt="">
+				<img :src="avatar" :title="avatar" :style="getInspectStyle(avatar)" alt="">
 			</ClientOnly>
 
 			<UtilImg v-else class="round-cobblestone" :src="avatar" :alt="author" display-width="40" sizes="40px" />

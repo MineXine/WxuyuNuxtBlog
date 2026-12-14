@@ -19,6 +19,7 @@ const { slots } = provideLayoutSlots()
 <BlogFooter />
 <BlogPanel :has-aside="!!slots?.aside" />
 <BikariyaModals />
+<ConsoleModal />
 </template>
 
 <!-- eslint-disable-next-line vue/enforce-style-attribute -->

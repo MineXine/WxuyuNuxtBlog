@@ -1,5 +1,5 @@
-/** 运行时图片缩放服务。none 表示直接使用原图。 */
-export type ImageTransformProvider = 'none' | 'wsrv' | 'custom'
+/** 图片提供方。ipx 由 Nuxt Image 在构建期生成 _ipx 变体。 */
+export type ImageTransformProvider = 'none' | 'ipx' | 'wsrv' | 'custom'
 
 /** inside 等比缩放到给定边长内（默认），cover 会按目标尺寸裁切。 */
 export type ImageFit = 'inside' | 'cover'

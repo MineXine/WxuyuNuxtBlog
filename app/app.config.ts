@@ -102,8 +102,8 @@ export default defineAppConfig({
 
 	/** 运行时图片缩放，详见 docs/10-images.md */
 	image: {
-		/** none：原图直出；wsrv：公共图片服务；custom：自建端点 */
-		provider: 'wsrv' as 'none' | 'wsrv' | 'custom',
+		/** ipx：使用 Nuxt Image 构建产物；none：原图直出；wsrv/custom：旧运行时方案 */
+		provider: 'ipx' as 'none' | 'ipx' | 'wsrv' | 'custom',
 		/** custom 端点，接收 url / w / fit / q / format 查询参数 */
 		customBase: '',
 		/** 站内相对路径转绝对 URL 时使用的地址，留空则取 blogConfig.url */
@@ -155,7 +155,6 @@ export default defineAppConfig({
 						{ icon: 'i-mingcute:bilibili-line', text: '追更历史', url: '/banguim' },
 						{ icon: 'ph:star-of-david-bold', text: '优良精装', url: '/equipment' },
 						{ icon: 'ph:fire-bold', text: '热搜', url: '/hot' },
-						{ icon: 'ph:sliders-horizontal-bold', text: '控制台', url: '/console' },
 						// { icon: 'ph:cube-bold', text:'模型预览', url:'/spine'},
 						// { icon: 'ph:books-bold', text:'文档', url:'/wiki'}
 					],
