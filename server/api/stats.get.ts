@@ -11,15 +11,22 @@ interface CategoryEntry {
 	children?: CategoryEntry[]
 }
 
+interface TagEntry {
+	name: string
+	count: number
+}
+
 export default defineEventHandler(async (event) => {
 	const stats = {
 		total: { posts: 0, words: 0 },
 		annual: <Record<number, StatsEntry>>{},
 		categories: <CategoryEntry[]>[],
 		tags: <string[]>[],
+		tagCounts: <TagEntry[]>[],
 	}
 
 	const existedPaths = new Set<string>()
+	const tagCounter = new Map<string, number>()
 
 	const query = queryCollection(event, 'content')
 	if (blogConfig.stats.includePaths.length) {
@@ -92,8 +99,13 @@ export default defineEventHandler(async (event) => {
 			.forEach((tag: string) => {
 				if (!stats.tags.includes(tag))
 					stats.tags.push(tag)
+				tagCounter.set(tag, (tagCounter.get(tag) ?? 0) + 1)
 			})
 	}
+
+	stats.tagCounts = [...tagCounter]
+		.map(([name, count]) => ({ name, count }))
+		.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh-CN'))
 
 	return stats
 })
