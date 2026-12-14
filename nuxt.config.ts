@@ -164,6 +164,7 @@ export default defineNuxtConfig({
 		'@vueuse/nuxt',
 		'nuxt-llms',
 		'unplugin-yaml/nuxt',
+		'@vercel/speed-insights'
 	],
 
 	colorMode: {
