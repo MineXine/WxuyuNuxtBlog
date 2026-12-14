@@ -61,6 +61,7 @@ const { data: previewCount } = useAsyncData(
 				:data-list-key="article.path"
 				v-bind="article"
 				:to="article.path"
+				:priority="index === 0"
 				:use-updated="state === 'updated'"
 				:style="getFixedDelay(index * 0.05)"
 			/>

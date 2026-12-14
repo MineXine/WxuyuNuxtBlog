@@ -84,8 +84,7 @@ const tags = computed(() => {
 		<UtilImg
 			:src="item.image"
 			:alt="item.name"
-			display-width="480"
-			sizes="100%"
+			display-width="348"
 		/>
 	</div>
 	<div class="equipment-content">

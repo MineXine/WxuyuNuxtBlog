@@ -33,7 +33,7 @@ defineExpose({ body })
 		class="widget-body"
 		:class="{ 'widget-card': card, 'with-bg': bgImg, 'scrollcheck-y scrollbar-hidden': shrink }"
 	>
-		<UtilImg v-if="bgImg" class="bg-img" :class="{ 'bg-right': bgAside }" :src="bgImg" alt="" display-width="280" sizes="280px" />
+		<UtilImg v-if="bgImg" class="bg-img" :class="{ 'bg-right': bgAside }" :src="bgImg" alt="" display-width="132" />
 		<slot />
 	</div>
 </section>

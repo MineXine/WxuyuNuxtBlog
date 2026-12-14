@@ -121,27 +121,33 @@ image: {
 
 | 组件 | `display-width` | 依据 |
 | --- | --- | --- |
-| `post/Article.vue` 封面 | 480 | 文章卡片封面 |
-| `post/Slide.vue` 封面 | 320 | 轮播卡 |
+| `post/Article.vue` 封面 | 320 | 首页实测 318px；首篇 `priority` + `preload` |
+| `post/Slide.vue` 封面 | 200 | 桌面实测 200px；首张 `priority` |
 | `blog/BlogHeader` Logo | 48 | `height: 3em` |
-| `blog/BlogWidget` 背景图 | 280 | 右栏宽度 |
-| `content/Badge` 图标 | 32 | `height: 1.6em` |
-| `content/LinkCard` 图标 | 80 | `height: 3rem`，`max-width: 5rem` |
-| `content/LinkBanner` 横幅 | 528 | 文章内最大宽度 |
+| `blog/BlogWidget` 背景图 | 132 | 实测 132px；外链不走 IPX |
+| `content/Badge` 图标 | 24 | `height: 1.6em`（约 22px） |
+| `content/LinkCard` 图标 | 48 | `height: 3rem` |
+| `content/LinkBanner` 横幅 | 732 | 正文列宽 100% |
 | `content/FeedCard` 头像 | 40 | `2.5rem` |
 | `content/FeedCard` 站点图标 | 24 | `1.5rem` |
-| `content/Pic` 正文图 | `width` 或 720 | 正文列宽 |
-| `novel/NovelCard` 封面 | 160 | 列表卡封面 |
-| `novel/[novel]` 页头封面 | 160 | 页头封面 |
-| `page/Bangumi/Card` 封面 | 150 | 番剧卡封面 |
-| `page/Circle/Card` 头像 | 24 | 卡片底部头像 |
+| `content/Pic` 正文图 | `width` 或 720 | 正文列宽（实测 732px，720 档近似） |
+| `novel/NovelCard` 封面 | 104 | `width: 6.5em` |
+| `novel/[novel]` 页头封面 | 120 | `width: 7.5em` |
+| `page/Bangumi/Card` 封面 | 150 | 番剧卡封面 `min-width: 150px` |
+| `page/Circle/Card` 头像 | 32 | `2em` |
 | `page/Circle/FilterBar` 头像 | 18 | 筛选下拉项 |
-| `page/equipment/Card` 设备图 | 480 | 设备卡大图 |
+| `page/equipment/Card` 设备图 | 348 | 设备卡实测 348px |
 | `page/equipment/Card` 品牌 Logo | 24 | `height: 1.1rem` |
 | `pages/hot.vue` 平台图标 | 20 | 20px 图标 |
 | `UtilImg` 未声明宽度兜底 | 720 | 避免拉 4K 原图 |
 
 新增图片组件时，必须回答：**1x 显示多宽？** 答不上来就先别写 `<img>`，也不要直接写裸 `<img>`。
+
+### 首屏图片与性能
+
+- 首页首篇文章封面传 `priority` + `preload`（`loading="eager"`、`fetchpriority="high"` + `<link rel="preload">`），首张轮播图只传 `priority`；其余卡片继续 `loading="lazy"`。
+- `NuxtLink` 默认预取改为 **交互时触发**（`experimental.defaults.nuxtLink.prefetchOn = { visibility: false, interaction: true }`），避免首屏按视口批量拉取 `_payload.json` 与路由 chunk。
+- 避让面板的布局读取已集中到 `requestAnimationFrame`，避免水合后同步 `getBoundingClientRect` 造成强制重排。
 
 ---
 

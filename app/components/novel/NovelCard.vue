@@ -15,8 +15,7 @@ defineProps<NovelSummary>()
 			class="novel-cover-img"
 			:src="image"
 			:alt="title"
-			display-width="160"
-			sizes="(max-width: 528px) 30vw, 160px"
+			display-width="104"
 		/>
 		<span v-else class="novel-cover-text text-creative" v-text="title" />
 	</div>

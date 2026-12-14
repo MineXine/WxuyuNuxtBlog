@@ -19,7 +19,7 @@ defineProps<{
 		</div>
 	</div>
 	<slot name="icon" class="link-card-icon-slot">
-		<UtilImg v-if="icon" class="link-card-icon" :src="icon" :mirror display-width="80" sizes="80px" />
+		<UtilImg v-if="icon" class="link-card-icon" :src="icon" :mirror display-width="48" />
 	</slot>
 </UtilLink>
 </template>

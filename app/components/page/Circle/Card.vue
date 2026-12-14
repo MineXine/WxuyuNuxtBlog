@@ -95,7 +95,7 @@ const modelIcon = computed(() => {
 	<div class="circle-card-footer">
 		<div class="circle-card-footer-left">
 			<a class="circle-card-footer-info" :href="props.data.link" target="_blank" :title="props.data.author">
-				<UtilImg class="circle-card-footer-image" :src="props.data.avatar" :alt="props.data.author || ''" display-width="24" sizes="24px" />
+				<UtilImg class="circle-card-footer-image" :src="props.data.avatar" :alt="props.data.author || ''" display-width="32" />
 				<div class="circle-card-footer-author">
 					{{ props.data.author }}
 				</div>
