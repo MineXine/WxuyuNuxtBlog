@@ -112,11 +112,11 @@ const skeletonCount = computed(() => Math.min(ITEMS_PER_PAGE, Math.max(6, hotTot
 				class="hot-tab" :class="[{ 'is-active': activeTab === i + 1 }]"
 				@click="activeTab = i + 1"
 			>
-				<NuxtImg
+				<UtilImg
 					:src="`/image/PageImageAssets/hot/${p.mini}.avif`"
 					:alt="p.name"
-					width="20"
-					height="20"
+					display-width="20"
+					sizes="20px"
 					class="hot-tab-icon"
 				/>
 				<span>{{ p.name }}</span>

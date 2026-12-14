@@ -4,6 +4,7 @@ defineProps<{
 }>()
 
 const layoutStore = useLayoutStore()
+const { openConsole } = useConsole()
 const { avoidTargets } = storeToRefs(layoutStore)
 
 const panelRef = useTemplateRef('panel-anchor')
@@ -29,6 +30,15 @@ const { transform } = useAvoidTransform(panelRef, avoidTargets)
 		</button>
 
 		<Icon v-show="false" name="tabler:layout-sidebar-filled" />
+		<button
+			class="toggle-console"
+			type="button"
+			aria-label="打开控制台"
+			title="控制台"
+			@click="openConsole"
+		>
+			<Icon name="ph:sliders-horizontal-bold" />
+		</button>
 		<button
 			class="toggle-sidebar hide-above-mobile"
 			:class="{ active: layoutStore.state === 'sidebar' }"

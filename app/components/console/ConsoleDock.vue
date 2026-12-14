@@ -1,4 +1,8 @@
 <script setup lang="ts">
+const emit = defineEmits<{
+	close: []
+}>()
+
 const isFullscreen = ref(false)
 
 function syncFullscreen() {
@@ -31,7 +35,7 @@ if (import.meta.client)
 
 <template>
 <nav class="console-dock" aria-label="控制台快捷操作">
-	<NuxtLink to="/" class="dock-button" title="返回博客首页" aria-label="返回博客首页">
+	<NuxtLink to="/" class="dock-button" title="返回博客首页" aria-label="返回博客首页" @click="emit('close')">
 		<Icon name="ph:house-bold" />
 	</NuxtLink>
 
@@ -39,7 +43,7 @@ if (import.meta.client)
 		<Icon name="ph:chat-circle-dots-bold" />
 	</button>
 
-	<NuxtLink to="/link" class="dock-button" title="友链与站点信息" aria-label="友链与站点信息">
+	<NuxtLink to="/link" class="dock-button" title="友链与站点信息" aria-label="友链与站点信息" @click="emit('close')">
 		<Icon name="ph:info-bold" />
 	</NuxtLink>
 
@@ -54,13 +58,13 @@ if (import.meta.client)
 		<Icon :name="isFullscreen ? 'ph:arrows-in-simple-bold' : 'ph:arrows-out-simple-bold'" />
 	</button>
 
-	<NuxtLink to="/archive" class="dock-button" title="文章归档" aria-label="文章归档">
+	<NuxtLink to="/archive" class="dock-button" title="文章归档" aria-label="文章归档" @click="emit('close')">
 		<Icon name="ph:squares-four-bold" />
 	</NuxtLink>
 
-	<NuxtLink to="/" class="dock-button dock-button--quiet" title="退出控制台" aria-label="退出控制台">
+	<button type="button" class="dock-button dock-button--quiet" title="退出控制台" aria-label="退出控制台" @click="emit('close')">
 		<Icon name="ph:power-bold" />
-	</NuxtLink>
+	</button>
 </nav>
 </template>
 

@@ -8,10 +8,6 @@ withDefaults(defineProps<{
 	comments: () => [],
 })
 
-function isoDate(timestamp: number) {
-	return timestamp ? new Date(timestamp).toISOString() : ''
-}
-
 function removeBrokenAvatar(event: Event) {
 	if (event.target instanceof HTMLImageElement)
 		event.target.remove()
@@ -55,11 +51,6 @@ function removeBrokenAvatar(event: Event) {
 			<span class="comment-body">
 				<span class="comment-name">{{ comment.nick }}</span>
 				<span class="comment-text">{{ comment.text }}</span>
-				<span v-if="comment.created" class="comment-meta">
-					<UtilDate :date="isoDate(comment.created)" relative />
-					<span aria-hidden="true">·</span>
-					<span>查看讨论</span>
-				</span>
 			</span>
 		</a>
 	</div>
@@ -75,22 +66,22 @@ function removeBrokenAvatar(event: Event) {
 .comments-grid {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 10px;
+	gap: 8px;
 	width: 100%;
 	min-width: 0;
 }
 
 .comment-card {
 	display: grid;
-	grid-template-columns: 30px minmax(0, 1fr);
-	gap: 10px;
+	grid-template-columns: 24px minmax(0, 1fr);
+	gap: 8px;
 	position: relative;
 	overflow: hidden;
 	width: 100%;
 	min-width: 0;
-	min-height: 82px;
+	min-height: 62px;
 	max-width: 100%;
-	padding: 11px 12px;
+	padding: 8px 10px;
 	border: 1px solid rgb(136 164 255 / 10%);
 	border-radius: 10px;
 	box-shadow:
@@ -116,12 +107,12 @@ function removeBrokenAvatar(event: Event) {
 	place-items: center;
 	position: relative;
 	overflow: hidden;
-	width: 30px;
-	height: 30px;
+	width: 24px;
+	height: 24px;
 	border: 1px solid rgb(152 178 255 / 18%);
 	border-radius: 50%;
 	background: linear-gradient(135deg, #28406D, #16223C);
-	font-size: 11px;
+	font-size: 10px;
 	font-weight: 600;
 	color: rgb(208 220 255 / 80%);
 }
@@ -147,7 +138,7 @@ function removeBrokenAvatar(event: Event) {
 
 .comment-name {
 	overflow: hidden;
-	font-size: 11.5px;
+	font-size: 11px;
 	font-weight: 600;
 	line-height: 1.4;
 	white-space: nowrap;
@@ -159,23 +150,13 @@ function removeBrokenAvatar(event: Event) {
 	display: -webkit-box;
 	overflow: hidden;
 	overflow-wrap: anywhere;
-	margin-top: 2px;
-	font-size: 11.5px;
-	-webkit-line-clamp: 3;
-	line-height: 1.55;
+	margin-top: 1px;
+	font-size: 10.5px;
+	-webkit-line-clamp: 2;
+	line-height: 1.5;
 	word-break: break-word;
 	color: rgb(178 190 213 / 78%);
 	-webkit-box-orient: vertical;
-}
-
-.comment-meta {
-	display: flex;
-	align-items: center;
-	gap: 4px;
-	margin-top: auto;
-	padding-top: 5px;
-	font-size: 9.5px;
-	color: rgb(120 136 165 / 72%);
 }
 
 .comment-card--skeleton {

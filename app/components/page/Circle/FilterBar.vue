@@ -101,12 +101,12 @@ const isAll = computed(() => !props.selectedGroup && !props.selectedFriendLink)
 						:disabled="friend.articleCount === 0"
 						@click="handleSelectFriend(friend.link)"
 					>
-						<NuxtImg
+						<UtilImg
 							:src="friend.avatar"
 							:alt="friend.title"
-							width="24"
-							height="24"
 							class="filter-dropdown-avatar"
+							display-width="18"
+							sizes="18px"
 							loading="lazy"
 						/>
 						<span class="filter-dropdown-name">{{ friend.title }}</span>
