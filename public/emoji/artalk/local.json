@@ -1,0 +1,528 @@
+[
+  {
+    "name": "微信",
+    "type": "image",
+    "items": [
+      {
+        "key": "微笑",
+        "val": "/emoji/artalk/wx/wx_001.png"
+      },
+      {
+        "key": "撇嘴",
+        "val": "/emoji/artalk/wx/wx_002.png"
+      },
+      {
+        "key": "色",
+        "val": "/emoji/artalk/wx/wx_003.png"
+      },
+      {
+        "key": "发呆",
+        "val": "/emoji/artalk/wx/wx_004.png"
+      },
+      {
+        "key": "得意",
+        "val": "/emoji/artalk/wx/wx_005.png"
+      },
+      {
+        "key": "流泪",
+        "val": "/emoji/artalk/wx/wx_006.png"
+      },
+      {
+        "key": "害羞",
+        "val": "/emoji/artalk/wx/wx_007.png"
+      },
+      {
+        "key": "闭嘴",
+        "val": "/emoji/artalk/wx/wx_008.png"
+      },
+      {
+        "key": "睡",
+        "val": "/emoji/artalk/wx/wx_009.png"
+      },
+      {
+        "key": "大哭",
+        "val": "/emoji/artalk/wx/wx_010.png"
+      },
+      {
+        "key": "尴尬",
+        "val": "/emoji/artalk/wx/wx_011.png"
+      },
+      {
+        "key": "发怒",
+        "val": "/emoji/artalk/wx/wx_012.png"
+      },
+      {
+        "key": "调皮",
+        "val": "/emoji/artalk/wx/wx_013.png"
+      },
+      {
+        "key": "呲牙",
+        "val": "/emoji/artalk/wx/wx_014.png"
+      },
+      {
+        "key": "惊讶",
+        "val": "/emoji/artalk/wx/wx_015.png"
+      },
+      {
+        "key": "难过",
+        "val": "/emoji/artalk/wx/wx_016.png"
+      },
+      {
+        "key": "囧",
+        "val": "/emoji/artalk/wx/wx_017.png"
+      },
+      {
+        "key": "抓狂",
+        "val": "/emoji/artalk/wx/wx_018.png"
+      },
+      {
+        "key": "吐",
+        "val": "/emoji/artalk/wx/wx_019.png"
+      },
+      {
+        "key": "偷笑",
+        "val": "/emoji/artalk/wx/wx_020.png"
+      },
+      {
+        "key": "愉快",
+        "val": "/emoji/artalk/wx/wx_021.png"
+      },
+      {
+        "key": "白眼",
+        "val": "/emoji/artalk/wx/wx_022.png"
+      },
+      {
+        "key": "傲慢",
+        "val": "/emoji/artalk/wx/wx_023.png"
+      },
+      {
+        "key": "困",
+        "val": "/emoji/artalk/wx/wx_024.png"
+      },
+      {
+        "key": "惊恐",
+        "val": "/emoji/artalk/wx/wx_025.png"
+      },
+      {
+        "key": "憨笑",
+        "val": "/emoji/artalk/wx/wx_026.png"
+      },
+      {
+        "key": "悠闲",
+        "val": "/emoji/artalk/wx/wx_027.png"
+      },
+      {
+        "key": "咒骂",
+        "val": "/emoji/artalk/wx/wx_028.png"
+      },
+      {
+        "key": "疑问",
+        "val": "/emoji/artalk/wx/wx_029.png"
+      },
+      {
+        "key": "嘘",
+        "val": "/emoji/artalk/wx/wx_030.png"
+      },
+      {
+        "key": "晕",
+        "val": "/emoji/artalk/wx/wx_031.png"
+      },
+      {
+        "key": "衰",
+        "val": "/emoji/artalk/wx/wx_032.png"
+      },
+      {
+        "key": "骷髅",
+        "val": "/emoji/artalk/wx/wx_033.png"
+      },
+      {
+        "key": "敲打",
+        "val": "/emoji/artalk/wx/wx_034.png"
+      },
+      {
+        "key": "再见",
+        "val": "/emoji/artalk/wx/wx_035.png"
+      },
+      {
+        "key": "擦汗",
+        "val": "/emoji/artalk/wx/wx_036.png"
+      },
+      {
+        "key": "抠鼻",
+        "val": "/emoji/artalk/wx/wx_037.png"
+      },
+      {
+        "key": "鼓掌",
+        "val": "/emoji/artalk/wx/wx_038.png"
+      },
+      {
+        "key": "坏笑",
+        "val": "/emoji/artalk/wx/wx_039.png"
+      },
+      {
+        "key": "右哼哼",
+        "val": "/emoji/artalk/wx/wx_040.png"
+      },
+      {
+        "key": "鄙视",
+        "val": "/emoji/artalk/wx/wx_041.png"
+      },
+      {
+        "key": "委屈",
+        "val": "/emoji/artalk/wx/wx_042.png"
+      },
+      {
+        "key": "快哭了",
+        "val": "/emoji/artalk/wx/wx_043.png"
+      },
+      {
+        "key": "阴险",
+        "val": "/emoji/artalk/wx/wx_044.png"
+      },
+      {
+        "key": "亲亲",
+        "val": "/emoji/artalk/wx/wx_045.png"
+      },
+      {
+        "key": "可怜",
+        "val": "/emoji/artalk/wx/wx_046.png"
+      },
+      {
+        "key": "笑脸",
+        "val": "/emoji/artalk/wx/wx_047.png"
+      },
+      {
+        "key": "生病",
+        "val": "/emoji/artalk/wx/wx_048.png"
+      },
+      {
+        "key": "脸红",
+        "val": "/emoji/artalk/wx/wx_049.png"
+      },
+      {
+        "key": "破涕为笑",
+        "val": "/emoji/artalk/wx/wx_050.png"
+      },
+      {
+        "key": "恐惧",
+        "val": "/emoji/artalk/wx/wx_051.png"
+      },
+      {
+        "key": "失望",
+        "val": "/emoji/artalk/wx/wx_052.png"
+      },
+      {
+        "key": "无语",
+        "val": "/emoji/artalk/wx/wx_053.png"
+      },
+      {
+        "key": "嘿哈",
+        "val": "/emoji/artalk/wx/wx_054.png"
+      },
+      {
+        "key": "捂脸",
+        "val": "/emoji/artalk/wx/wx_055.png"
+      },
+      {
+        "key": "奸笑",
+        "val": "/emoji/artalk/wx/wx_056.png"
+      },
+      {
+        "key": "机智",
+        "val": "/emoji/artalk/wx/wx_057.png"
+      },
+      {
+        "key": "皱眉",
+        "val": "/emoji/artalk/wx/wx_058.png"
+      },
+      {
+        "key": "耶",
+        "val": "/emoji/artalk/wx/wx_059.png"
+      },
+      {
+        "key": "吃瓜",
+        "val": "/emoji/artalk/wx/wx_060.png"
+      },
+      {
+        "key": "加油",
+        "val": "/emoji/artalk/wx/wx_061.png"
+      },
+      {
+        "key": "汗",
+        "val": "/emoji/artalk/wx/wx_062.png"
+      },
+      {
+        "key": "天啊",
+        "val": "/emoji/artalk/wx/wx_063.png"
+      },
+      {
+        "key": "Emm",
+        "val": "/emoji/artalk/wx/wx_064.png"
+      },
+      {
+        "key": "社会社会",
+        "val": "/emoji/artalk/wx/wx_065.png"
+      },
+      {
+        "key": "旺柴",
+        "val": "/emoji/artalk/wx/wx_066.png"
+      },
+      {
+        "key": "好的",
+        "val": "/emoji/artalk/wx/wx_067.png"
+      },
+      {
+        "key": "打脸",
+        "val": "/emoji/artalk/wx/wx_068.png"
+      },
+      {
+        "key": "哇",
+        "val": "/emoji/artalk/wx/wx_069.png"
+      },
+      {
+        "key": "翻白眼",
+        "val": "/emoji/artalk/wx/wx_070.png"
+      },
+      {
+        "key": "666",
+        "val": "/emoji/artalk/wx/wx_071.png"
+      },
+      {
+        "key": "让我看看",
+        "val": "/emoji/artalk/wx/wx_072.png"
+      },
+      {
+        "key": "叹气",
+        "val": "/emoji/artalk/wx/wx_073.png"
+      },
+      {
+        "key": "苦涩",
+        "val": "/emoji/artalk/wx/wx_074.png"
+      },
+      {
+        "key": "裂开",
+        "val": "/emoji/artalk/wx/wx_075.png"
+      },
+      {
+        "key": "嘴唇",
+        "val": "/emoji/artalk/wx/wx_076.png"
+      },
+      {
+        "key": "爱心",
+        "val": "/emoji/artalk/wx/wx_077.png"
+      },
+      {
+        "key": "心碎",
+        "val": "/emoji/artalk/wx/wx_078.png"
+      },
+      {
+        "key": "拥抱",
+        "val": "/emoji/artalk/wx/wx_079.png"
+      },
+      {
+        "key": "强",
+        "val": "/emoji/artalk/wx/wx_080.png"
+      },
+      {
+        "key": "弱",
+        "val": "/emoji/artalk/wx/wx_081.png"
+      },
+      {
+        "key": "握手",
+        "val": "/emoji/artalk/wx/wx_082.png"
+      },
+      {
+        "key": "胜利",
+        "val": "/emoji/artalk/wx/wx_083.png"
+      },
+      {
+        "key": "抱拳",
+        "val": "/emoji/artalk/wx/wx_084.png"
+      },
+      {
+        "key": "勾引",
+        "val": "/emoji/artalk/wx/wx_085.png"
+      },
+      {
+        "key": "拳头",
+        "val": "/emoji/artalk/wx/wx_086.png"
+      },
+      {
+        "key": "OK",
+        "val": "/emoji/artalk/wx/wx_087.png"
+      },
+      {
+        "key": "合十",
+        "val": "/emoji/artalk/wx/wx_088.png"
+      },
+      {
+        "key": "啤酒",
+        "val": "/emoji/artalk/wx/wx_089.png"
+      },
+      {
+        "key": "咖啡",
+        "val": "/emoji/artalk/wx/wx_090.png"
+      },
+      {
+        "key": "蛋糕",
+        "val": "/emoji/artalk/wx/wx_091.png"
+      },
+      {
+        "key": "玫瑰",
+        "val": "/emoji/artalk/wx/wx_092.png"
+      },
+      {
+        "key": "凋谢",
+        "val": "/emoji/artalk/wx/wx_093.png"
+      },
+      {
+        "key": "菜刀",
+        "val": "/emoji/artalk/wx/wx_094.png"
+      },
+      {
+        "key": "炸弹",
+        "val": "/emoji/artalk/wx/wx_095.png"
+      },
+      {
+        "key": "便便",
+        "val": "/emoji/artalk/wx/wx_096.png"
+      },
+      {
+        "key": "月亮",
+        "val": "/emoji/artalk/wx/wx_097.png"
+      },
+      {
+        "key": "太阳",
+        "val": "/emoji/artalk/wx/wx_098.png"
+      },
+      {
+        "key": "庆祝",
+        "val": "/emoji/artalk/wx/wx_099.png"
+      },
+      {
+        "key": "礼物",
+        "val": "/emoji/artalk/wx/wx_100.png"
+      },
+      {
+        "key": "红包",
+        "val": "/emoji/artalk/wx/wx_101.png"
+      },
+      {
+        "key": "發",
+        "val": "/emoji/artalk/wx/wx_102.png"
+      },
+      {
+        "key": "福",
+        "val": "/emoji/artalk/wx/wx_103.png"
+      },
+      {
+        "key": "烟花",
+        "val": "/emoji/artalk/wx/wx_104.png"
+      },
+      {
+        "key": "爆竹",
+        "val": "/emoji/artalk/wx/wx_105.png"
+      },
+      {
+        "key": "猪头",
+        "val": "/emoji/artalk/wx/wx_106.png"
+      },
+      {
+        "key": "跳跳",
+        "val": "/emoji/artalk/wx/wx_107.png"
+      },
+      {
+        "key": "发抖",
+        "val": "/emoji/artalk/wx/wx_108.png"
+      },
+      {
+        "key": "转圈",
+        "val": "/emoji/artalk/wx/wx_109.png"
+      }
+    ]
+  },
+  {
+    "name": "狐妖小红娘",
+    "type": "image",
+    "items": [
+      {
+        "key": "不明嚼栗",
+        "val": "/emoji/artalk/huyao/不明嚼栗.png"
+      },
+      {
+        "key": "吃我安利",
+        "val": "/emoji/artalk/huyao/吃我安利.png"
+      },
+      {
+        "key": "伐开心",
+        "val": "/emoji/artalk/huyao/伐开心.png"
+      },
+      {
+        "key": "大笑",
+        "val": "/emoji/artalk/huyao/大笑.png"
+      },
+      {
+        "key": "脸红",
+        "val": "/emoji/artalk/huyao/脸红.png"
+      },
+      {
+        "key": "哭",
+        "val": "/emoji/artalk/huyao/哭.png"
+      },
+      {
+        "key": "前排",
+        "val": "/emoji/artalk/huyao/前排.png"
+      },
+      {
+        "key": "沙发",
+        "val": "/emoji/artalk/huyao/沙发.png"
+      },
+      {
+        "key": "比心",
+        "val": "/emoji/artalk/huyao/比心.png"
+      },
+      {
+        "key": "吃药",
+        "val": "/emoji/artalk/huyao/吃药.png"
+      }
+    ]
+  },
+  {
+    "name": "颜文字",
+    "type": "emoticon",
+    "items": [
+      {
+        "key": "开心",
+        "val": "ヾ(≧∇≦*)ゝ"
+      },
+      {
+        "key": "挥手",
+        "val": "|´・ω・)ノ"
+      },
+      {
+        "key": "震惊",
+        "val": "(°ロ°) !"
+      },
+      {
+        "key": "摊手",
+        "val": "┐(´д`)┌"
+      },
+      {
+        "key": "点赞",
+        "val": "(๑•̀ㅂ•́)و✧"
+      },
+      {
+        "key": "思考",
+        "val": "(｀･ω･´)"
+      },
+      {
+        "key": "难过",
+        "val": "(´；ω；｀)"
+      },
+      {
+        "key": "生气",
+        "val": "(╬ Ò﹏Ó)"
+      }
+    ]
+  }
+]

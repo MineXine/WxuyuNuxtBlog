@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type Artalk from 'artalk'
+import { joinURL, withLeadingSlash, withTrailingSlash } from 'ufo'
 import { LazyPopoverLightbox } from '#components'
 import 'artalk/Artalk.css'
 
@@ -26,6 +27,12 @@ let initToken = 0
 
 const pageKey = computed(() => props.pageKey || route.path)
 const server = computed(() => (appConfig.artalk?.server || '').replace(/\/+$/, ''))
+
+/** 本地表情包清单：避免依赖 Artalk 后端或远程 CDN 的表情配置。 */
+const emoticonUrl = computed(() => joinURL(
+	withLeadingSlash(withTrailingSlash(useRuntimeConfig().app.baseURL)),
+	'emoji/artalk/local.json',
+))
 
 const { open: openLightbox } = modalStore.use(
 	() => h(LazyPopoverLightbox, {
@@ -102,8 +109,11 @@ async function init() {
 			server: server.value,
 			site: appConfig.artalk.site,
 			locale: 'zh-CN',
+			// 强制使用前端配置，避免后端/远程表情包配置覆盖本地清单
+			preferRemoteConf: false,
 			darkMode: colorMode.value === 'dark',
 			imgLazyLoad: 'native',
+			emoticons: [emoticonUrl.value],
 		}
 
 		instance = ArtalkClient.init(config)
