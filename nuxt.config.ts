@@ -30,8 +30,9 @@ export default defineNuxtConfig({
 			link: [
 				{ rel: 'icon', href: blogConfig.favicon },
 				{ rel: 'alternate', type: 'application/atom+xml', href: '/atom.xml' },
-				{ rel: 'preconnect', href: blogConfig.twikoo.preload },
-				// 字体 CSS / 评论脚本都走这个 CDN，提前握手省一个 RTT
+				// Artalk 后端地址在构建时注入时才提前握手
+				...(blogConfig.artalk.server ? [{ rel: 'preconnect', href: blogConfig.artalk.server }] : []),
+				// 字体 CSS 走这个 CDN，提前握手省一个 RTT
 				{ rel: 'preconnect', href: 'https://s4.zstatic.net', crossorigin: 'anonymous' },
 				// { rel: 'stylesheet', href: '/assets/css/artalk.css', media: 'none', onload: 'this.media="all"'  },
 				// 霞鹜文楷：使用标准 stylesheet，避免 media=none + onload 在 HMR / CSP 下不生效
@@ -161,10 +162,10 @@ export default defineNuxtConfig({
 		'@nuxtjs/color-mode',
 		'@nuxtjs/seo',
 		'@pinia/nuxt',
+		'@vercel/speed-insights',
 		'@vueuse/nuxt',
 		'nuxt-llms',
 		'unplugin-yaml/nuxt',
-		'@vercel/speed-insights'
 	],
 
 	colorMode: {

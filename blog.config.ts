@@ -1,5 +1,11 @@
 import type { FeedEntry } from './app/types/feed'
 
+/** 只在构建期读取，避免把私有服务地址写进仓库。 */
+function buildEnv(name: string) {
+	// eslint-disable-next-line node/prefer-global/process
+	return process.env[name] || ''
+}
+
 const basicConfig = {
 	title: 'MineXine',
 	subtitle: '纸鹿至麓不知路，支炉制露不止漉',
@@ -29,6 +35,16 @@ const basicConfig = {
 // @keep-sorted
 const blogConfig = {
 	...basicConfig,
+
+	/**
+	 * 自己部署的 Artalk（清羽评论）服务。
+	 * server 建议在构建时通过 NUXT_PUBLIC_ARTALK_SERVER 注入，避免把私有地址写进仓库。
+	 * 客户端 JS/CSS 由 npm 包 artalk 提供，只需后端 API 地址。
+	 */
+	artalk: {
+		server: buildEnv('NUXT_PUBLIC_ARTALK_SERVER'),
+		site: buildEnv('NUXT_PUBLIC_ARTALK_SITE') || basicConfig.title,
+	},
 
 	article: {
 		categories: {
@@ -85,8 +101,6 @@ const blogConfig = {
 		// { 'src': 'https://zhi.zhilu.site/zhi.js', 'data-website-id': 'a1997c81-a42b-46f6-8d1d-8fbd67a8ef41', 'defer': true },
 		// 自己网站的 Cloudflare Insights 统计服务
 		// { 'src': 'https://static.cloudflareinsights.com/beacon.min.js', 'data-cf-beacon': '{"token": "97a4fe32ed8240ac8284e9bffaf03962"}', 'defer': true },
-		// Twikoo 评论系统
-		{ src: 'https://s4.zstatic.net/npm/twikoo@1.7.20/dist/twikoo.min.js', defer: true },
 	],
 
 	/** 文章统计配置 */
@@ -99,11 +113,6 @@ const blogConfig = {
 		includePaths: [] as string[],
 	},
 
-	/** 自己部署的 Twikoo 服务 */
-	twikoo: {
-		envId: 'https://twikoo.zhilu.site/',
-		preload: 'https://twikoo.zhilu.site/',
-	},
 }
 
 /** 用于生成 OPML 和友链页面配置 */

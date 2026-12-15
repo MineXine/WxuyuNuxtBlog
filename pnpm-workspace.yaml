@@ -46,6 +46,7 @@ catalogs:
     cspell: ^10.3.6
     eslint: ^10.11.0
   ui:
+    'artalk': ^2.10.1
     '@bikariya/image-viewer': ^0.0.8
     '@bikariya/modals': ^0.0.8
     '@iconify-json/catppuccin': ^1.2.17
@@ -93,3 +94,7 @@ patchedDependencies:
   plain-shiki: patches/plain-shiki.patch
 
 shamefullyHoist: true
+catalog:
+  '@vercel/speed-insights': ^2.1.1
+  radash: ^12.1.1
+  sass-embedded: ^1.109.0
