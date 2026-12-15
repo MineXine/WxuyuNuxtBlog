@@ -42,7 +42,7 @@ const blogConfig = {
 	 * 客户端 JS/CSS 由 npm 包 artalk 提供，只需后端 API 地址。
 	 */
 	artalk: {
-		server: buildEnv('NUXT_PUBLIC_ARTALK_SERVER'),
+		server: 'https://artalk.comment.minexine.com',
 		site: buildEnv('NUXT_PUBLIC_ARTALK_SITE') || basicConfig.title,
 	},
 
