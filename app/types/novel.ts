@@ -14,6 +14,12 @@ export type NovelDoc = ContentCollectionItem & {
 	date?: string
 	updated?: string
 	draft?: boolean
+	/** Wiki 条目分类：角色进入角色栏，其余进入世界观栏 */
+	kind?: 'character' | 'worldview'
+	/** Wiki 卡牌所属世界 / 章节标签 */
+	world?: string
+	/** Wiki 角色卡外框；缺省使用蓝色科技框 */
+	frame?: string
 }
 
 export interface NovelEntry {
@@ -25,6 +31,14 @@ export interface NovelEntry {
 	order: number
 	/** 文档日期缺失时，从所属章节 / 小说根继承 */
 	date?: string
+	/** 角色卡图片 */
+	image?: string
+	/** 角色 / 世界观分类，缺省按世界观处理 */
+	kind?: 'character' | 'worldview'
+	/** 卡牌所属世界 / 章节标签 */
+	world?: string
+	/** 角色卡外框 */
+	frame?: string
 }
 
 export interface NovelFilterTab {

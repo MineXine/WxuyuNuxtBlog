@@ -170,7 +170,11 @@ export function buildNovelDetail(slug: string, docs: NovelDoc[]): NovelDetail | 
 			path: doc.path,
 			title: doc.title?.trim() || humanizeSlug(segments.at(-1) ?? rel),
 			description: doc.description,
+			image: doc.image,
 			order: toOrder(doc),
+			kind: doc.kind,
+			world: doc.world,
+			frame: doc.frame,
 		}
 
 		if (segments[0] === NOVEL_WIKI_SLUG) {
@@ -212,6 +216,7 @@ export function buildNovelDetail(slug: string, docs: NovelDoc[]): NovelDetail | 
 			entries: sortEntries(section.entries).map(entry => ({
 				...entry,
 				date: resolveNovelDate(docMap[entry.slug], sectionDate),
+				world: entry.world || section.title,
 			})),
 		}
 	}

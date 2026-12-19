@@ -1,0 +1,20 @@
+{
+  "skillProvenance": {
+    "name": "solo-graphic-generation",
+    "version": "2026.08.06.21.24.57",
+    "release": "unsupported-size-user-confirmation"
+  },
+  "requestedSize": "3:4 竖版 (864x1152)",
+  "actualImageSize": "portrait_4_3",
+  "sizeConfirmation": "用户选择 3:4 竖版 (864x1152)，对应工具 portrait_4_3 预设",
+  "assetCount": 1,
+  "assets": [
+    {
+      "filename": "hongmengjie-card-border.jpg",
+      "title": "鸿蒙界卡牌边框",
+      "intendedSize": "864x1152",
+      "status": "success",
+      "nodeId": "image-001"
+    }
+  ]
+}
