@@ -68,6 +68,12 @@ const novelSchema = z.object({
 	date: z.string().optional(),
 	updated: z.string().optional(),
 	draft: z.boolean().default(false),
+	/** Wiki 条目分类：角色进入角色栏，其余进入世界观栏 */
+	kind: z.enum(['character', 'worldview']).optional(),
+	/** Wiki 卡牌所属世界 / 章节标签 */
+	world: z.string().optional(),
+	/** Wiki 角色卡外框 */
+	frame: z.string().optional(),
 })
 
 export const collections = {

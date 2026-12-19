@@ -44,6 +44,8 @@ content/novel/
 - `wiki/` 对每本小说都是固定入口；没有内容时页面显示空状态，不报错。
 - **wiki 下按大章节建文件夹，文件夹名与章节目录保持一致**；wiki 栏直接列出这些文件夹 `index.md` 的中文标题。
 - 章节与 wiki 分区同名是预期行为：前者是正文，后者是这一章的设定。
+- Wiki 页通过二级筛选栏切换「世界观 / 角色」；两个栏目默认都是 3 列 × 2 排，超过 5 条时最后一格变成「更多」。
+- `kind: character` 的条目会聚合所有 wiki 分区，在同一角色栏展示；卡片由 `frame` 外框包裹 `image` 角色图，`world` 作为世界标签。
 
 ---
 
@@ -63,13 +65,16 @@ novel: defineCollection({
 | --- | --- | --- | --- |
 | `title` | string | 必填 | 中文展示名；筛选条、卡片、页头都用它 |
 | `description` | string | — | 卡片与页头简介 |
-| `image` | string | — | 封面；缺省时用渐变 + 首字占位 |
+| `image` | string | — | 封面 / Wiki 角色图；缺省时用渐变 + 首字占位 |
 | `author` | string | — | 作者 |
 | `status` | `'ongoing' \| 'completed' \| 'paused'` | `ongoing` | 展示为「连载中 / 已完结 / 暂停更新」 |
 | `tags` | string[] | `[]` | 标签 |
 | `order` | number | `0` | 同级排序，越小越靠前 |
 | `date` / `updated` | string | — | 时间；`updated` 用于「最近更新」 |
 | `draft` | boolean | `false` | 预留 |
+| `kind` | `'character' \| 'worldview'` | — | Wiki 条目分类；缺省按世界观处理 |
+| `world` | string | — | Wiki 卡牌世界标签；缺省用所属分区标题 |
+| `frame` | string | — | Wiki 角色卡外框；缺省用蓝色科技框 |
 
 ### 日期继承（不要留空）
 
