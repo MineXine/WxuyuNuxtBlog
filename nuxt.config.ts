@@ -32,11 +32,8 @@ export default defineNuxtConfig({
 				{ rel: 'alternate', type: 'application/atom+xml', href: '/atom.xml' },
 				// Artalk 后端地址在构建时注入时才提前握手
 				...(blogConfig.artalk.server ? [{ rel: 'preconnect', href: blogConfig.artalk.server }] : []),
-				// 字体 CSS 走这个 CDN，提前握手省一个 RTT
-				{ rel: 'preconnect', href: 'https://s4.zstatic.net', crossorigin: 'anonymous' },
-				// { rel: 'stylesheet', href: '/assets/css/artalk.css', media: 'none', onload: 'this.media="all"'  },
-				// 霞鹜文楷：使用标准 stylesheet，避免 media=none + onload 在 HMR / CSP 下不生效
-				{ rel: 'stylesheet', href: 'https://s4.zstatic.net/ajax/libs/lxgw-wenkai-screen-web/1.520.0/lxgwwenkaigbscreen/result.css' },
+				// 霞鹜文楷本地化：同源加载字体子集，避免外部 CDN 的 CORS / 429 问题
+				{ rel: 'stylesheet', href: '/fonts/lxgw-wenkai-gb-screen/result.min.css' },
 			],
 			templateParams: {
 				separator: '|',
