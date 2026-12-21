@@ -126,9 +126,8 @@ const [DefineRecommend, ReuseRecommend] = createReusableTemplate<{
 .recommend-grid {
 	contain: layout;
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-	gap: 1rem;
-	margin: 1rem 1rem 3rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.5rem;
 }
 
 @media (max-width: 768px) {
