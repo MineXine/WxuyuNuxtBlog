@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ArticleProps } from '~/types/article'
+import PostRecommend from './PostRecommend.vue'
 
 const contentPath = useContentPath().value
 
@@ -45,6 +46,8 @@ const [DefineTemplate, ReuseTemplate] = createReusableTemplate<{
 		align-end
 	/>
 </div>
+
+<PostRecommend :content-path="contentPath" />
 </template>
 
 <style scoped>
