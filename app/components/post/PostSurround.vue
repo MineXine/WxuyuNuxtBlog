@@ -45,9 +45,8 @@ const [DefineTemplate, ReuseTemplate] = createReusableTemplate<{
 		fallback-icon="line-md:construction-twotone" fallback-text="已抵达博客尽头"
 		align-end
 	/>
+	<PostRecommend :content-path="contentPath" />
 </div>
-
-<PostRecommend :content-path="contentPath" />
 </template>
 
 <style scoped>
