@@ -14,6 +14,8 @@ const { page, totalPages, listPaged } = usePagination(listCategorized, { bindQue
 
 useSeoMeta({ title: () => (page.value > 1 ? `第${page.value}页` : '') })
 
+const firstImagePath = computed(() => listPaged.value.find(item => item.image)?.path)
+
 const listRecommended = computed(() => orderBy(
 	listRaw.value.filter(item => item.recommend !== null),
 	['recommend', 'date'],
@@ -61,7 +63,7 @@ const { data: previewCount } = useAsyncData(
 				:data-list-key="article.path"
 				v-bind="article"
 				:to="article.path"
-				:priority="index === 0"
+				:priority="article.path === firstImagePath"
 				:use-updated="state === 'updated'"
 				:style="getFixedDelay(index * 0.05)"
 			/>

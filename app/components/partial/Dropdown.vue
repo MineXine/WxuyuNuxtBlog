@@ -4,6 +4,7 @@
 <template>
 <Tooltip
 	class="dropdown"
+	role="button"
 	interactive
 	placement="bottom"
 	:arrow="false"
