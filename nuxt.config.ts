@@ -30,10 +30,8 @@ export default defineNuxtConfig({
 			link: [
 				{ rel: 'icon', href: blogConfig.favicon },
 				{ rel: 'alternate', type: 'application/atom+xml', href: '/atom.xml' },
-				// Artalk 后端地址在构建时注入时才提前握手
-				...(blogConfig.artalk.server ? [{ rel: 'preconnect', href: blogConfig.artalk.server }] : []),
-				// 霞鹜文楷本地化：同源加载字体子集，避免外部 CDN 的 CORS / 429 问题
-				{ rel: 'stylesheet', href: '/fonts/lxgw-wenkai-gb-screen/result.min.css' },
+				// 霞鹜文楷本地化且仅桌面加载；移动端用系统字体，避免 68KB CSS + 1.3MB 字体子集阻塞首屏
+				{ rel: 'stylesheet', href: '/fonts/lxgw-wenkai-gb-screen/result.min.css', media: '(min-width: 768px)' },
 			],
 			templateParams: {
 				separator: '|',
@@ -65,6 +63,9 @@ export default defineNuxtConfig({
 	// @keep-sorted
 	experimental: {
 		// 首屏不按视口批量预取文章 payload/路由 chunk，改为悬停或聚焦时再预取
+
+		// 静态博客不需要构建清单；关闭可移除首屏 JS -> builds/meta.json 的关键链路
+		appManifest: false,
 		defaults: {
 			nuxtLink: {
 				prefetchOn: {

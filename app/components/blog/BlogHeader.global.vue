@@ -84,8 +84,8 @@ const appConfig = useAppConfig()
 }
 
 .header-subtitle {
-	opacity: 0.5;
 	font-size: 0.75em;
+	color: var(--c-text-2);
 }
 
 @keyframes vf-weight {

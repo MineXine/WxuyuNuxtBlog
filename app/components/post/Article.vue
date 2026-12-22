@@ -7,7 +7,7 @@ const showAllDate = isTimeDiffSignificant(props.date, props.updated)
 </script>
 
 <template>
-<UtilLink class="article-card card upraise" :data-transition-key="path" data-transition-enter>
+<UtilLink class="article-card card upraise" :class="{ 'is-lcp': priority }" :data-transition-key="path" data-transition-enter>
 	<UtilImg v-if="image" class="article-cover" :src="image" :alt="title" display-width="320" :priority="priority" :preload="priority" />
 	<article>
 		<h2 class="article-title text-creative">
@@ -32,7 +32,11 @@ const showAllDate = isTimeDiffSignificant(props.date, props.updated)
 				icon="tabler:clock-edit"
 			/>
 
-			<span v-if="categories" :style="{ color: getCategoryColor(categories[0]) }">
+			<span
+				v-if="categories"
+				class="article-category"
+				:style="{ '--category-color': getCategoryColor(categories[0]) }"
+			>
 				<Icon :name="getCategoryIcon(categories[0])" />
 				{{ categories[0] }}
 			</span>
@@ -55,11 +59,19 @@ const showAllDate = isTimeDiffSignificant(props.date, props.updated)
 	color: var(--c-text);
 	animation: float-in var(--motion-duration) var(--motion-easing) var(--delay, 0s) backwards;
 
+	&.is-lcp {
+		animation: none;
+	}
+
 	> article {
 		display: grid;
 		gap: 0.5em;
 		padding: 1em;
 	}
+}
+
+.article-category {
+	color: color-mix(in srgb, var(--category-color, var(--c-primary)) 62%, var(--c-text));
 }
 
 .article-info {

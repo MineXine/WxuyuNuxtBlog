@@ -105,7 +105,7 @@ useEventListener(carouselEl, 'wheel', (e) => {
 	height: 3rem;
 	margin-bottom: -0.2rem;
 	mask-image: linear-gradient(#FFF, transparent);
-	color: var(--c-text-3);
+	color: var(--c-text-2);
 
 	> .title {
 		font-size: 3rem;
