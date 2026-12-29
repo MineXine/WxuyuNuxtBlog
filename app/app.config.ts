@@ -155,6 +155,7 @@ export default defineAppConfig({
 						{ icon: 'i-mingcute:bilibili-line', text: '追更历史', url: '/banguim' },
 						{ icon: 'ph:star-of-david-bold', text: '优良精装', url: '/equipment' },
 						{ icon: 'ph:fire-bold', text: '热搜', url: '/hot' },
+						{ icon: 'ph:chart-bar-bold', text: 'Token 统计', url: '/charts' },
 						// { icon: 'ph:cube-bold', text:'模型预览', url:'/spine'},
 						{ icon: 'ph:books-bold', text: '文档', url: '/wiki' },
 					],

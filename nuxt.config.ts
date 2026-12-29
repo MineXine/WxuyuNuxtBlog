@@ -219,6 +219,7 @@ ${packageJson.homepage}
 		},
 		// 小说详情页由目录名决定，显式加入预渲染列表，避免爬虫遗漏。
 		'prerender:routes': (ctx) => {
+			ctx.routes.add('/charts')
 			const novelDir = resolve('./content/novel')
 			if (existsSync(novelDir)) {
 				ctx.routes.add('/novel')
