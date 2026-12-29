@@ -59,6 +59,13 @@ const isExternal = computed(() => /^(?:[a-z][\d+.a-z-]*:)?\/\//i.test(resolvedSr
 /** 站内图片统一走 Nuxt Image 的 IPX 构建产物；外链和镜像图保持原图。 */
 const useIpx = computed(() => !isExternal.value && !props.mirror && appConfig.image.provider !== 'none')
 
+/** 若某个 _ipx 变体未随构建生成，回退原图，避免封面空白。 */
+const transformFailed = ref(false)
+function onImgError() {
+	if (!transformFailed.value && useIpx.value)
+		transformFailed.value = true
+}
+
 const style = computed(() => ({
 	filter: props.filter,
 	maxWidth: props.width && props.height ? `min(100%, ${ensurePx(props.width)})` : undefined,
@@ -69,7 +76,7 @@ const style = computed(() => ({
 
 <template>
 <NuxtImg
-	v-if="useIpx"
+	v-if="useIpx && !transformFailed"
 	:src="resolvedSrc"
 	:width="declaredWidth"
 	:height="numericHeight"
@@ -84,6 +91,7 @@ const style = computed(() => ({
 	:preload="preload"
 	:referrerpolicy="mirror ? 'no-referrer' : undefined"
 	decoding="async"
+	@error="onImgError"
 />
 <img
 	v-else

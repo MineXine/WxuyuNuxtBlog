@@ -14,3 +14,24 @@ export function useArticle(path?: MaybeRefOrGetter<string | undefined>) {
 		metaSlots: computed(() => post.value?.meta.slots as Record<string, MetaSlotsTree> | undefined),
 	}
 }
+
+/**
+ * 模型文章（type: model）列表查询
+ *
+ * 数据在构建期由 queryCollection 取好并随页面一起静态化（SSG），
+ * 因此模型浏览页无需在客户端再发请求。
+ */
+export function useModelIndexOptions() {
+	return queryCollection('content')
+		.where('type', '=', 'model')
+		.select('categories', 'date', 'description', 'image', 'path', 'tags', 'title', 'type', 'updated')
+		.all()
+}
+
+/** 文档（wiki）列表查询，构建期取数后随页面静态化 */
+export function useWikiIndexOptions() {
+	return queryCollection('content')
+		.where('type', '=', 'wiki')
+		.select('categories', 'date', 'description', 'image', 'path', 'tags', 'title', 'type', 'updated')
+		.all()
+}

@@ -695,6 +695,115 @@ id: '7222222794333998392'
 ::
 ```
 
+### BranchTree
+
+自上而下的单头分支树（类文件树）：柔和色板分组带 + 白色卡片 + 右侧说明气泡，标题第一行、简介第二行，画布可拖动、滚轮/双指缩放。
+
+```demo
+::branch-tree
+---
+title: 多轮请求的八层只追加结构
+description: 按字节稳定度从上到下分层
+blob:
+  label: 八层结构
+  nodes:
+    - label: 会话前缀 · 变更即开新 session
+      tone: blue
+      note: 硬前缀边界：仅随场景（home / ledger / trip）、是否联网、有无引用对话改变。语言与时区不放这里。
+      children:
+        - label: system
+          desc: 通用规则 + 场景规则 + 启用工具 instructions
+        - label: tools
+          desc: 各工具 function schema（DeepSeek 含 web_search）
+    - label: 新 session 初始化块 · 会话开头仅发一次
+      tone: purple
+      note: 语言与时区热切换不进 configurationKey，变更时不换 session，末尾追加 user_context_update。
+      children:
+        - label: user_context
+          desc: 回复语言、时区、本人常驻特征
+        - label: history_summary
+          desc: 压缩摘要（仅压缩后新 session 出现）
+        - label: 初始 context
+          desc: overview / balances / expenses / plans / cards / memory
+    - label: 不可变历史快照 · 发过的字节永不修改
+      tone: green
+      note: KV Cache 命中区（1-6 层），连字节原样重放，20 轮实测整体命中 96.2%，前缀 0 次断开。
+      children:
+        - label: 历史快照
+          desc: 用户消息、助手回答、工具结果及当时追加的 context
+    - label: 本轮末尾追加区 · 每轮仅增数百字符
+      tone: orange
+      note: 无全局时钟消息，时间挂在每条消息的 sent_at，跨时区时旧消息保留旧偏移，模型按最新一条推算「今天」。
+      children:
+        - label: 本轮 context
+          desc: 仅发变更段（增量 / 字段更新 / 空标签）
+        - label: 本轮用户消息
+          desc: sent_at 本地时间与偏移 /sent_at + 原话（+ 图片）
+---
+::
+```
+
+### MindMap
+
+横向思维导图，支持单头与多头；多头可排成单一横向（`columns: 1`）或多列横向网格（`columns: 2`）。
+
+```demo
+::mind-map
+---
+title: Ryugi 工作流：Skill 驱动 + 交互式 Artifacts 闭环
+description: 适配 Claude Code / Codex / Cursor / Gemini CLI / Pi / Antigravity 等宿主 · Local-first
+columns: 1
+blob:
+  group: Skill 工程流水线（由 using-ryugi 按阶段自动路由触发）
+  detailLabel: 交互式 Artifacts 工作台（本地单服务运行，需要分享时发布到 Ryugi Cloud）
+  flowDown: Agent 生成可交互页面
+  flowUp: 点选 / 批注 / 裁决直接回传会话
+  nodes:
+    - label: Brainstorm
+      desc: 明确范围与取舍 brainstorming
+      children:
+        - label: Artboard 画板
+          desc: 多套 UI 方案并排对比，点选推荐项或像素级批注
+        - label: Document 文档
+          desc: 行内嵌入选择题与决策表，按句批注并实时合并
+        - label: Whiteboard 白板
+          desc: 人与 Agent 双向共绘结构图，圈选元素即可追问
+        - label: HTML 调参台
+          desc: 带真实滑块和曲线的组件 / 动效交互测试页
+        - label: Slides 演示稿
+          desc: 支持演讲者模式，随时手工微调或留言修改
+        - label: Verify 验收页
+          desc: 批准方案与运行截图并排展示，逐项 Pass / Reject
+    - label: Artifacts
+      desc: 出画板与设计稿 artifacts
+    - label: Spec & TDD
+      desc: 拆任务红绿实现 executing-specs · TDD
+    - label: Verify & Land
+      desc: 截图核验与合入 verifying · worktrees
+---
+::
+```
+
+```demo
+::mind-map
+---
+title: 单头横向分支
+description: heads single 将多个节点收拢到同一中心主题，向右展开
+heads: single
+blob:
+  nodes:
+    - label: 规划
+      desc: 明确目标与取舍
+    - label: 开发
+      desc: 分阶段实现与自测
+    - label: 验证
+      desc: 截图核验与回归
+    - label: 发布
+      desc: 合入主干并上线
+---
+::
+```
+
 ## 组件使用方法
 
 一是看开头提到的 MDC 文档，至关重要。二是看使用组件对应的源代码 (`example.md`)，也很重要。三是看我文章的调用方式，没有就慎用。

@@ -156,7 +156,7 @@ export default defineAppConfig({
 						{ icon: 'ph:star-of-david-bold', text: '优良精装', url: '/equipment' },
 						{ icon: 'ph:fire-bold', text: '热搜', url: '/hot' },
 						// { icon: 'ph:cube-bold', text:'模型预览', url:'/spine'},
-						// { icon: 'ph:books-bold', text:'文档', url:'/wiki'}
+						{ icon: 'ph:books-bold', text: '文档', url: '/wiki' },
 					],
 				},
 				// { icon: 'ph:chats-bold', text:'纸笺寄语', url:'/comments' },

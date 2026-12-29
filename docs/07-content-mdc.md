@@ -13,7 +13,7 @@ content/**/*.md
    ├─ remark-demo            把 ```demo 代码块展开为 <Demo> 容器组件
    ├─ remark-code-component  把 mermaid / music-abc 代码块转成组件节点
    ├─ remark-math            数学公式语法
-   ├─ remark-reading-time    注入 readingTime（字数、分钟）
+   ├─ remark-blob-reading-time 注入 readingTime（含 Blob 图与 pipeline-machine 可见文字）
    │
    ├─ rehype-meta-slots      抽取 ::meta-xxx 到 file.data.slots
    ├─ rehype-katex           构建期渲染公式
@@ -40,6 +40,9 @@ content/**/*.md
 | `content/CardList.vue` | `::card-list` | 多词文件名 → kebab |
 | `content/LinkCard.vue` | `::link-card` | — |
 | `content/MusicScore.vue` | 由 `music-abc` 代码块自动转换 | 不手写 |
+| `content/BranchTree.vue` | `::branch-tree` | 自上而下单头分支树，Blob 接口渲染 |
+| `content/MindMap.vue` | `::mind-map` | 横向单头/多头思维导图，Blob 接口渲染 |
+| `content/PipelineMachine.vue` | `::pipeline-machine` | 复刻 innei.in `rich-block-anchor` 的交互式流水线组件 |
 | `content/ProsePre.vue` | 不直接写 | 覆盖 Nuxt Content 的 `<pre>` 渲染 |
 | `content/ProseA.vue` | 不直接写 | 覆盖 `<a>`，自动加域名图标 |
 
@@ -49,6 +52,67 @@ content/**/*.md
 - **不要**叫 `ContentAlert` 再去 Markdown 里写 `::content-alert`。
 - 只被其他组件内部使用的，不要放 `content/`（会被 MDC 暴露给作者）。
 - 组件名避免和 HTML 标签冲突（不要 `content/Div.vue`、`content/Span.vue`）。
+
+### Blob 图组件（`::branch-tree` / `::mind-map`）
+
+两组件共用 `app/utils/blobDiagram.ts` 的数据接口与布局引擎，由 `app/composables/useBlobDiagram.ts` 处理数据/主题，再由 `app/components/util/BlobDiagramStage.vue` 将 SVG 字符串经 `new Blob([svg])` + `URL.createObjectURL` 转成 `blob:` URL 渲染。
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `title` | string | 顶部第一行标题；缺省取 `blob.title` |
+| `description` | string | 顶部第二行简介；缺省取 `blob.description` |
+| `blob` | object / JSON 字符串 | 统一数据接口：`{ label, children }` 或 `{ title, description, nodes: [...] }` |
+| `blobUrl` | string | 远程接口地址，返回 JSON 或 SVG；优先级高于 `blob` |
+| `columns` | `auto` / 1–4 | 仅 `mind-map`：`1` 为单一横向带，`≥2` 为多列横向网格 |
+| `heads` | `auto` / `single` / `multi` | 仅 `mind-map`：强制单头或提升一级子节点为多头 |
+| `blockId` | string | 富文本块锚点 ID，对应 `<div class="rich-block-anchor" data-block-id="...">`；缺省由标题与简介派生 8 位稳定 ID |
+
+两组件外层均包覆 `<div class="rich-block-anchor" data-block-id="...">` 块级锚点容器（与 Innei 富文本块结构一致），内部为 `<figure class="blob-diagram">`。
+
+### 视觉风格与节点字段
+
+统一采用柔和手绘卡片风格：蓝 / 紫 / 绿 / 橙四色浅底分组 + 细饱和描边 + 白色卡片 + 轻阴影 + `var(--font-basic)`（与博客正文完全一致的霞鹜文楷字体栈）+ 细箭头 / 双箭头连接，深色模式自动切换为暗色柔和色板。`branch-tree` 为「顶部单头标题带 → 纵向彩色分组带 → 白色卡片 + 右侧说明气泡」；`mind-map` 单一横向为「彩色阶段卡 + 双箭头 → 浅蓝详情卡网格」，多列横向或单头为「彩色头卡向右展开白色子卡」。
+
+节点（`blob` 内）额外支持：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `tone` | `blue` / `purple` / `green` / `orange` / `neutral` | 指定分组/头卡色板；缺省按分支顺序轮换 |
+| `note` | string | 分支右侧说明气泡，自动折行并以细箭头连到分组 |
+| `desc` | string | 卡片副标题，行内或折行显示 |
+| `group` / `detailLabel` / `flowDown` / `flowUp` | string | `blob` 顶层字段，用于 `mind-map` 单一横向模式的外框标签、详情容器标签与上下行箭头文字 |
+
+标题（第一行）与简介（第二行）直接绘制在 SVG 顶部，与下方图形同属一个 SVG，导出时一并包含；内容区通过 `<g transform>` 整体下移，画布宽高自动纳入头部尺寸。
+
+组件内绘制到 SVG 的可见文字（标题、简介、节点 `label` / `desc` / `note`、`group` / `detailLabel` / `flowDown` / `flowUp`）由 `remark-plugins/remark-blob-reading-time.ts` 纳入 `readingTime` 字数统计，YAML 键名与 `tone` / `color` / `columns` 等结构配置不计入。
+
+尺寸按容器自适应（桌面 `clamp(320px, 56vh, 620px)`，移动端 `clamp(280px, 52vh, 440px)`），不暴露宽高属性；光标悬停到画布上时右下角浮出缩放控件（缩小 / 百分比 / 放大 / 适应 / 导出），且仅在悬停时由滚轮接管缩放（非悬停时页面正常滚动），移动端为双指缩放、控件常驻；视口支持拖动平移；本地 `blob` 数据在 SSR 首屏即输出完整 SVG，远程 `blobUrl` 场景则由可读节点列表兜底。画布以内联 SVG 渲染，直接继承页面 `--font-basic`，因此标题、简介与图内文字的字体、字重和数字样式与博客正文完全一致；主题颜色在客户端读取后内联进 SVG 并随 `colorMode` 更新。导出按钮仍通过 `createBlobDiagramUrl` 生成 Blob URL，导出时把 `var(--font-basic)` 展开为页面实际字体栈。
+
+### 交互式流水线组件（`::pipeline-machine`）
+
+复刻自 [innei.in 文章](https://innei.in/posts/tech/append-only-context-kv-cache-memory-design) 的 `rich-block-anchor` 动态组件（原文 3 个实例：KV 缓存前缀流水线、上下文更新 diff 机、记忆 V2 管线）。外层保持 `<div class="rich-block-anchor" data-block-id="...">` 块级锚点，内部为 `<section class="vp-widget" data-theme="light|dark">`，沿用原组件全部 `vp-*` 类名与结构。
+
+| prop | 类型 | 说明 |
+| --- | --- | --- |
+| `data` | object / JSON 字符串 | 完整配置（原组件 props 对象）；下方独立 prop 优先级更高 |
+| `eyebrow` | string | 顶部大写小标题，缺省 `PIPELINE` |
+| `title` | string | 必填，组件标题（缺失或无 `cases` 时显示 `Invalid props` 占位） |
+| `footerLeft` / `footerRight` | string | 底部等宽规格栏左右文字，均为空时不渲染 |
+| `replayLabel` / `nextLabel` | string | 「重跑」与「下一案例」按钮文案，缺省 `↻ 重跑扫描` / `下一案例` |
+| `initialCase` | number | 初始案例索引，越界自动收敛到有效范围 |
+| `cases` | array | 必填，案例列表，见下方字段 |
+| `blockId` | string | 富文本块锚点 ID；缺省由 `title|eyebrow` 派生 8 位稳定 ID |
+
+`cases[]` 字段：
+
+- 公共：`num`、`label`、`badge`、`tone`（`ok/op/warn/err`）、`gaugeMain`、`gaugeSub`、`summary`、`intakeRight`、`intakeLeft: [{ k, v, tone? }]`、`intakeCounter: { label, text, filled, total, tone? }`、`items[]`
+- `items[].type = 'phase'`：`symbol`、`title`、`note`，渲染为阶段分隔带
+- `items[].type = 'gate'`：`symbol`、`text`、`tag`、`tone`、`revealAfterStation`（缺省为此前最后一个站点），渲染为闸门带
+- 其余为站点：`num`、`name`、`meta`、`detail`、`metric`、`strikeMetric`、`weight`（0–100 底部比例条）、`state`（`ok/op/warn/err/cascade/skip/append`）、`status`
+
+交互与原版一致：点击顶部案例页签或「下一案例」循环切换，点击「重跑」逐站扫描（每站 80ms 进入 `scanning / 校验中`，60ms 后落定目标状态并按 `revealAfterStation` 揭示闸门）；`prefers-reduced-motion: reduce` 时跳过动画直接落定。`data-theme` 跟随博客 `colorMode`，SSR 首屏输出初始案例的终态。窄容器（`@container (max-width: 520px)`）下案例页签变 2 列、站点行改为上下两行；样式采用 `var(--font-basic)` / `var(--font-monospace)` 与博客字体一致。
+
+数据与示例见 `content/previews/pipeline-machine.md`（三个实例直接取自原文），字数组件可见字段由 `remark-plugins/remark-blob-reading-time.ts` 计入 `readingTime`。
 
 ---
 

@@ -186,7 +186,8 @@ export default defineNuxtConfig({
 						},
 					},
 					'remark-math': {},
-					'remark-reading-time': {},
+					// 替代 remark-reading-time：额外把 branch-tree / mind-map 组件内绘制的文字计入字数。
+					[pluginPath('remark-blob-reading-time')]: {},
 				},
 				// @keep-sorted
 				rehypePlugins: {
@@ -219,14 +220,36 @@ ${packageJson.homepage}
 		// 小说详情页由目录名决定，显式加入预渲染列表，避免爬虫遗漏。
 		'prerender:routes': (ctx) => {
 			const novelDir = resolve('./content/novel')
-			if (!existsSync(novelDir))
-				return
-			ctx.routes.add('/novel')
-			for (const name of readdirSync(novelDir)) {
-				if (name.startsWith('.') || name.startsWith('_'))
-					continue
-				if (statSync(resolve(novelDir, name)).isDirectory())
-					ctx.routes.add(`/novel/${name}`)
+			if (existsSync(novelDir)) {
+				ctx.routes.add('/novel')
+				for (const name of readdirSync(novelDir)) {
+					if (name.startsWith('.') || name.startsWith('_'))
+						continue
+					if (statSync(resolve(novelDir, name)).isDirectory())
+						ctx.routes.add(`/novel/${name}`)
+				}
+			}
+			// 文档页由 content/wiki/*.md 决定，显式加入预渲染列表，避免静态构建时遗漏。
+			const wikiDir = resolve('./content/wiki')
+			if (existsSync(wikiDir)) {
+				ctx.routes.add('/wiki')
+				for (const name of readdirSync(wikiDir)) {
+					if (!name.endsWith('.md') || name.startsWith('_'))
+						continue
+					ctx.routes.add(`/wiki/${name.slice(0, -3)}`)
+				}
+			}
+			// 首页分页由按钮切换（无 href），Nitro 爬虫无法发现 /?page=N；
+			// 显式预渲染所有分页，触发 NuxtImg 的 x-nitro-prerender，
+			// 确保每篇文章封面的 _ipx/w_320、w_480、w_640 变体在构建期全部生成。
+			const postsDir = resolve('./content/posts')
+			if (existsSync(postsDir)) {
+				const perPage = 10 // 与 app/app.config.ts 的 pagination.perPage 保持一致
+				const postCount = readdirSync(postsDir, { recursive: true })
+					.filter(name => name.endsWith('.md') && !name.startsWith('_'))
+					.length
+				for (let page = 2; page <= Math.ceil(postCount / perPage); page++)
+					ctx.routes.add(`/?page=${page}`)
 			}
 		},
 		'content:file:afterParse': (ctx) => {

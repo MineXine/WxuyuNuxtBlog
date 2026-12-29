@@ -3,6 +3,8 @@ const { slots } = provideLayoutSlots()
 </script>
 
 <template>
+<!-- 页面级全屏封面（如 /wiki/[slug]），位于 #blog-root 顶部，独立于三栏网格 -->
+<slot name="hero" />
 <NuxtLoadingIndicator />
 <NuxtRouteAnnouncer :style="{ position: 'absolute' }" />
 <BlogSkipToContent />
@@ -39,6 +41,21 @@ const { slots } = provideLayoutSlots()
 
 	&:not(:has(> .blog-aside-track > #blog-aside:not(.is-empty))) {
 		grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+	}
+
+	/* 有全屏封面时，三栏网格整体下移一行，封面独占 #blog-root 首行 */
+	&:has(> .wiki-hero) {
+		row-gap: 0;
+
+		& > #blog-sidebar { grid-area: 2 / 1; }
+		& > #main-content { grid-area: 2 / 2; }
+		& > .blog-aside-track { grid-area: 2 / 3; }
+		& > .blog-footer { grid-area: 3 / 2 / auto / -1; }
+
+		@media (max-width: 768px) {
+			& > #main-content { grid-column: 1; }
+			& > .blog-footer { grid-column: 1 / -1; }
+		}
 	}
 
 	@media (max-width: 1080px) {

@@ -72,6 +72,10 @@ const blogConfig = {
 		types: {
 			tech: {},
 			story: {},
+			/** 模型：正文用于展示 Spine 骨架模型 */
+			model: {},
+			/** 文档：wiki 界面里的条目（/wiki） */
+			wiki: {},
 		},
 		/** 分类排序方式，键为排序字段，值为显示名称 */
 		order: {
