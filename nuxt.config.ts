@@ -236,7 +236,8 @@ ${packageJson.homepage}
 				for (const name of readdirSync(wikiDir)) {
 					if (!name.endsWith('.md') || name.startsWith('_'))
 						continue
-					ctx.routes.add(`/wiki/${name.slice(0, -3)}`)
+					// Nuxt Content 会将生成 path 转为小写，预渲染路由需保持一致
+					ctx.routes.add(`/wiki/${name.slice(0, -3).toLowerCase()}`)
 				}
 			}
 			// 首页分页由按钮切换（无 href），Nitro 爬虫无法发现 /?page=N；
